@@ -90,7 +90,8 @@ careers_server <- function(id, data) {
         mutate(
           `Team Points` = if (wp) team_points_wp else `Team Points`,
           `Team Points per Appearance` =
-            if (wp) points_per_tourney_wp else `Team Points per Appearance`
+            if (wp) points_per_tourney_wp else `Team Points per Appearance`,
+          `Bonus Points` = if (wp) bonus_points_wp else `Bonus Points`
         ) %>%
         arrange(desc(`Team Points`))
     })
@@ -99,7 +100,7 @@ careers_server <- function(id, data) {
       dat <- careers_reactive() %>%
         select(-c(
           wrestler_id, career_start, career_end,
-          team_points_wp, points_per_tourney_wp,
+          team_points_wp, points_per_tourney_wp, bonus_points_wp,
           Falls, `Total Falls Time`, `Bonus Wins`
         ))
 

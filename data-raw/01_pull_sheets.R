@@ -117,4 +117,22 @@ wrestlers_master <- wrestlers_master %>%
   ) %>%
   select(-.fix_donaldson)
 
+# One row per wrestler / weight / year / team. The sheet has had doubled rows
+# (Lee Roy Smith 1978 134, Jamie St. John 1991 150), which count as an extra
+# appearance and double that season's record in career totals. Keep the copy
+# with a seed if they differ, and say what was dropped so it can be cleaned
+# up in the sheet too.
+wrestler_key <- c("wrestler", "weight_class", "year", "team")
+dupes <- wrestlers_master %>%
+  group_by(across(all_of(wrestler_key))) %>%
+  filter(n() > 1) %>%
+  ungroup()
+if (nrow(dupes) > 0) {
+  message("Dropping duplicate wrestler rows (fix in the sheet):")
+  print(distinct(dupes, across(all_of(wrestler_key))))
+}
+wrestlers_master <- wrestlers_master %>%
+  arrange(is.na(seed)) %>%
+  distinct(across(all_of(wrestler_key)), .keep_all = TRUE)
+
 saveRDS(wrestlers_master, "data/wrestlers.rds")

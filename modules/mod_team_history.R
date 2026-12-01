@@ -40,7 +40,7 @@ team_history_ui <- function(id, data) {
       ),
       sliderInput(
         ns("years"), "Year range",
-        min = yr_rng[1], max = yr_rng[2], value = yr_rng, sep = ""
+        min = yr_rng[1], max = yr_rng[2], value = c(1980, yr_rng[2]), sep = ""
       ),
       helpText("Select a team below to see its season-by-season history.")
     ),

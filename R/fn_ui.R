@@ -28,11 +28,29 @@ dt <- function(data, ..., options = list()) {
 
 # One-line version for a table caption -- travels with the data (visible in
 # fullscreen and screenshots, unlike the header popover).
-scoring_caption_text <- paste(
-  "Team points are reconstructed with current NCAA scoring -- not official",
-  "bracket totals. Point potential also varies by era: consolation",
-  "wrestlebacks were limited before 1996, so older brackets score lower even",
-  "for equally dominant wrestlers. See the Scoring Notes tab."
+# Link that jumps to the Scoring Notes tab. Done in the browser: it clicks the
+# navbar's own "Scoring Notes" tab, so no server wiring is needed and it works
+# from any module. If the link sits in a full-screen card, that is closed
+# first so the new tab isn't hidden behind it. The data-value must match the
+# nav_panel() title in app.R.
+scoring_notes_link <- function(label = "Scoring Notes") {
+  tags$a(
+    href = "#",
+    label,
+    onclick = paste0(
+      "event.preventDefault();",
+      "var x = document.querySelector('.bslib-full-screen-exit'); if (x) x.click();",
+      "var t = document.querySelector('.navbar a[data-value=\"Scoring Notes\"]');",
+      "if (t) t.click();"
+    )
+  )
+}
+
+# Caption wording. "Scoring Notes" is the link above.
+scoring_caption_text <- tagList(
+  "Team points are reconstructed with current NCAA scoring, see ",
+  scoring_notes_link(),
+  " for details"
 )
 
 # Styled <caption> for DT::datatable(caption = scoring_caption()). Leads with a
@@ -77,9 +95,12 @@ jump_year_input <- function(id, min, max) {
 }
 
 wire_jump_year <- function(input, session, slider_id, jump_id, min, max) {
-  observeEvent(input[[jump_id]], {
-    y <- suppressWarnings(as.integer(round(input[[jump_id]])))
-    req(!is.na(y), y >= min, y <= max)
-    updateSliderInput(session, slider_id, value = c(y, y))
-  }, ignoreInit = TRUE)
+  observeEvent(input[[jump_id]],
+    {
+      y <- suppressWarnings(as.integer(round(input[[jump_id]])))
+      req(!is.na(y), y >= min, y <= max)
+      updateSliderInput(session, slider_id, value = c(y, y))
+    },
+    ignoreInit = TRUE
+  )
 }

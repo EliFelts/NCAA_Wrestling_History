@@ -64,14 +64,39 @@ prelim_points_by_season <- matches_master %>%
   summarize(
     prelim_points = sum(coalesce(bonus_points, 0) +
       if_else(round == "Prelim", 1, 0.5)),
+    prelim_bonus = sum(coalesce(bonus_points, 0)),
     .groups = "drop"
   )
+
+# Prelim-free bonus per season, summed from the match results. Not taken from
+# wrestlers_master$bonus_points: the sheet is inconsistent about pigtails
+# (usually includes their bonus, some 1967-70 rows and Lee Roy Smith 1980
+# don't). Pairs with the prelim-free team_points; prelim_bonus above is added
+# back for the "with prelims" figure. Byes are excluded (the match sheet
+# codes them with 2 bonus points). Seasons with no match rows (1936, 1948)
+# fall back to the sheet value.
+bonus_noprelim_by_season <- matches_master %>%
+  filter(
+    !as.character(round) %in% c("Prelim", "Consolation Prelim"),
+    is.na(result) | result != "Bye",   # bye rows carry a 2-pt "bonus"; not a win
+    !is.na(winner_wrestler_id)
+  ) %>%
+  group_by(wrestler_id = winner_wrestler_id, year, weight_class) %>%
+  summarize(bonus_noprelim = sum(coalesce(bonus_points, 0)), .groups = "drop")
 
 wrestlers_wp <- wrestlers_master %>%
   left_join(prelim_points_by_season,
             by = c("wrestler_id", "year", "weight_class")) %>%
+  left_join(bonus_noprelim_by_season,
+            by = c("wrestler_id", "year", "weight_class")) %>%
   mutate(
     prelim_points = coalesce(prelim_points, 0),
+    prelim_bonus = coalesce(prelim_bonus, 0),
+    bonus_points_noprelim = case_when(
+      !is.na(bonus_noprelim) ~ bonus_noprelim,
+      year %in% unique(matches_master$year) ~ 0,   # had matches, no bonus wins
+      TRUE ~ coalesce(bonus_points, 0)
+    ),
     team_points_wp = coalesce(team_points, 0) + prelim_points
   )
 
@@ -250,7 +275,46 @@ if (nrow(unmatched_official) > 0) {
   )
 }
 
-tournament_awards <- reference_tables$tournament_awards
+# Tournament awards, keyed to wrestler_id so the Year Rundown can drill from an
+# award winner to his matches. The awards sheet spells some names differently
+# from the match data (William/Bill Koll, Rich/Rick Sanders, Mcllravy), so
+# match in three passes, each only where the candidate is unique:
+#   1. year + team + exact name
+#   2. year + team + weight
+#   3. year + team + last name
+# Winners outside the data (D-III / NAIA Hodge winners; 2020, no tournament)
+# stay NA and just aren't clickable.
+award_candidates <- wrestlers_master %>%
+  distinct(year, team, weight_class, first_last, wrestler_id) %>%
+  mutate(last_name = word(first_last, -1))
+
+unique_on <- function(df, ...) {
+  df %>% group_by(...) %>% filter(n() == 1) %>% ungroup()
+}
+
+tournament_awards <- reference_tables$tournament_awards %>%
+  mutate(last_name = word(wrestler, -1)) %>%
+  left_join(
+    award_candidates %>% unique_on(year, team, first_last) %>%
+      select(year, team, wrestler = first_last, id_name = wrestler_id),
+    by = c("year", "team", "wrestler")
+  ) %>%
+  left_join(
+    award_candidates %>% unique_on(year, team, weight_class) %>%
+      select(year, team, weight = weight_class, id_weight = wrestler_id),
+    by = c("year", "team", "weight")
+  ) %>%
+  left_join(
+    award_candidates %>% unique_on(year, team, last_name) %>%
+      select(year, team, last_name, id_last = wrestler_id),
+    by = c("year", "team", "last_name")
+  ) %>%
+  mutate(wrestler_id = coalesce(id_name, id_weight, id_last)) %>%
+  select(-last_name, -id_name, -id_weight, -id_last) %>%
+  left_join(
+    wrestlers_master %>% distinct(year, wrestler_id, weight_class),
+    by = c("year", "wrestler_id")
+  )
 
 # Weight-class bracket tables ---------------------------------------------
 #

@@ -5,8 +5,10 @@
 ### are collapsed on their best 4 seasons by team points so career totals stay
 ### comparable with the 4-appearance max everyone else had.
 ###
-### Expects a `prelim_points` column on the input (per-appearance pigtail team
-### points; see data-raw/02_prep_app_data.R). Career totals are carried both
+### Expects `prelim_points`, `prelim_bonus` and `bonus_points_noprelim` columns
+### on the input (per-appearance pigtail team points, the bonus part of them,
+### and prelim-free bonus; see data-raw/02_prep_app_data.R). Bonus points get the same two-way treatment
+### (bonus_points / bonus_points_wp). Career totals are carried both
 ### ways -- team_points (prelim-free, the base) and team_points_wp (with
 ### prelims) -- for the "count prelim points" toggle. The best-4 selection for
 ### 5-appearance wrestlers always ranks on the prelim-free team_points so the
@@ -36,6 +38,8 @@ career_summary_stats <- function(df) {
       matches = sum(wins, losses),
       team_points = sum(team_points),
       team_points_wp = sum(team_points) + sum(prelim_points, na.rm = TRUE),
+      bonus_points = sum(bonus_points_noprelim, na.rm = TRUE),
+      bonus_points_wp = bonus_points + sum(prelim_bonus, na.rm = TRUE),
       titles = sum(placement == "First", na.rm = TRUE),
       finals = sum(placement %in% c("First", "Second")),
       aa = sum(!is.na(placement)),
@@ -102,6 +106,7 @@ format_careers <- function(careers_summary) {
       Placements = finishes,
       `Team Points` = team_points, team_points_wp, Titles = titles,
       `Team Points per Appearance` = points_per_tourney, points_per_tourney_wp,
+      `Bonus Points` = bonus_points, bonus_points_wp,
       `Finals Appearances` = finals,
       `AA Finishes` = aa, Wins = wins, Losses = losses,
       Falls = falls, `Total Falls Time` = fall_time,
