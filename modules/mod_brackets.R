@@ -1,8 +1,8 @@
-### Tab: Weight Class Brackets
+### Tab: Individual Brackets
 ###
 ### Unit of analysis is the (year, weight_class) pair -- for "best bracket ever"
 ### debates. Primary table ranks brackets; select one -> its field (with
-### coming-in and whole-career resumes per wrestler) and its match list.
+### coming-in and whole-career point totals per wrestler) and its match list.
 ###
 ### Metrics come from data/app_tables.rds (bracket_summary_*, bracket_field_*),
 ### built in data-raw/02_prep_app_data.R. The *_best4 / *_all pair differ only in
@@ -44,16 +44,6 @@ brackets_ui <- function(id, data) {
         options = list(`actions-box` = TRUE, `live-search` = TRUE)
       ),
       radioButtons(
-        ns("rank_by"), "Rank brackets by",
-        choices = c(
-          "Returning resume" = "returning_resume",
-          "Returning team points" = "returning_points",
-          "Career resume (hindsight)" = "career_resume",
-          "Career titles won" = "career_title_total"
-        ),
-        selected = "returning_resume"
-      ),
-      radioButtons(
         ns("season_cap"), "Career totals count",
         choices = c("Best 4 seasons" = "best4", "All seasons" = "all"),
         selected = "best4"
@@ -72,8 +62,7 @@ brackets_ui <- function(id, data) {
             tags$p(tags$b("Returning"), " columns = what the field had banked ",
                    "entering that year (anticipation). ",
                    tags$b("Career"), " columns = how the field turned out ",
-                   "over full careers (hindsight)."),
-            tags$p(scoring_caveat)
+                   "over full careers (hindsight).")
           )
         ),
         DTOutput(ns("brackets_table")),
@@ -111,7 +100,7 @@ brackets_server <- function(id, data) {
     })
 
     brackets_reactive <- reactive({
-      req(input$years, input$rank_by)
+      req(input$years)
 
       dat <- bracket_summary() %>%
         filter(
@@ -131,18 +120,18 @@ brackets_server <- function(id, data) {
           )
       }
 
-      dat %>% arrange(desc(.data[[input$rank_by]]))
+      # Default sort; the table's own column headers let users re-sort by any
+      # metric (returning/career points, titles, ...).
+      dat %>% arrange(desc(returning_points))
     })
 
     output$brackets_table <- renderDT({
       dat <- brackets_reactive() %>%
         transmute(
           Year = year, Weight = weight_class, Entrants = entrants,
-          `Returning Resume` = returning_resume,
           `Returning Pts` = returning_points,
           `Ret. AAs` = returning_aa,
           `Ret. Champs` = returning_champs,
-          `Career Resume` = career_resume,
           `Career Pts` = career_points,
           `Career AAs` = career_aa_finishes,
           `Career Champs` = career_champs,
@@ -172,13 +161,17 @@ brackets_server <- function(id, data) {
       field <- bracket_field() %>%
         filter(year %in% dat$year, weight_class %in% dat$weight_class) %>%
         arrange(place_rank) %>%
+        mutate(
+          prior_pts = if (isTRUE(input$count_prelims)) prior_points_wp else prior_points,
+          career_pts = if (isTRUE(input$count_prelims)) career_points_wp else career_points
+        ) %>%
         transmute(
           Seed = seed, Wrestler, Team = team,
           Placement = placement, place_rank,
-          `Prior Resume` = prior_resume,
+          `Prior Pts` = prior_pts,
           `Prior AAs` = prior_aa,
           `Prior Titles` = prior_titles,
-          `Career Resume` = career_resume,
+          `Career Pts` = career_pts,
           `Career AAs` = career_aa,
           `Career Titles` = career_titles
         )

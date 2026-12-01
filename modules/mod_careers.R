@@ -18,21 +18,22 @@ careers_ui <- function(id, data) {
     sidebar = sidebar(
       width = 350,
       sliderInput(
-        ns("dates"), "Choose a range of years",
+        ns("dates"), "Careers active in these years",
         min = min(data$ind_years_formatted$Year),
-        max = max(data$careers_summary$career_end),
-        value = c(1980, max(data$careers_summary$career_end)),
+        max = max(data$careers_formatted_best4$career_end),
+        value = c(1980, max(data$careers_formatted_best4$career_end)),
         sep = ""
-      ),
-      jump_year_input(
-        ns("jump_year"),
-        min(data$ind_years_formatted$Year), max(data$careers_summary$career_end)
       ),
       pickerInput(
         ns("team_filter"), "Filter by Team",
         choices = data$team_choices, selected = data$team_choices,
         multiple = TRUE,
         options = list(`actions-box` = TRUE, `live-search` = TRUE)
+      ),
+      radioButtons(
+        ns("season_cap"), "Career totals count",
+        choices = c("Best 4 seasons" = "best4", "All seasons" = "all"),
+        selected = "best4"
       ),
       checkboxInput(
         ns("count_prelims"), "Count prelim (pigtail) points", value = TRUE
@@ -41,7 +42,7 @@ careers_ui <- function(id, data) {
     layout_columns(
       col_widths = c(6, 6, 6),
       card(
-        card_header("Career Summaries", info_icon(scoring_caveat)),
+        card_header("Career Summaries"),
         DTOutput(ns("careers_table")),
         full_screen = TRUE
       ),
@@ -61,29 +62,31 @@ careers_ui <- function(id, data) {
 
 careers_server <- function(id, data) {
   moduleServer(id, function(input, output, session) {
-    wire_jump_year(
-      input, session, "dates", "jump_year",
-      min(data$ind_years_formatted$Year), max(data$careers_summary$career_end)
-    )
-
     careers_reactive <- reactive({
       req(input$dates)
 
-      teams_selected <- input$team_filter
-      team_pattern <- paste0(
-        "(^|,\\s*)(",
-        paste0(teams_selected, collapse = "|"),
-        ")(?=,|$)"
-      )
-
       wp <- isTRUE(input$count_prelims)
 
-      data$careers_formatted %>%
+      # Careers that OVERLAP the range: any season inside it counts, so a
+      # 1978-81 career still shows in a 1980+ view.
+      d <- data[[paste0("careers_formatted_", input$season_cap)]] %>%
         filter(
-          career_start >= min(input$dates),
-          career_end <= max(input$dates),
-          str_detect(`Team(s)`, regex(team_pattern))
-        ) %>%
+          career_end >= min(input$dates),
+          career_start <= max(input$dates)
+        )
+
+      # Team(s) is a ", "-joined string; split it and keep careers with any
+      # selected team. Skipped when every team is selected (the default).
+      if (!setequal(input$team_filter, data$team_choices)) {
+        keep <- vapply(
+          strsplit(d$`Team(s)`, ", ", fixed = TRUE),
+          function(t) any(t %in% input$team_filter),
+          logical(1)
+        )
+        d <- d[keep, ]
+      }
+
+      d %>%
         mutate(
           `Team Points` = if (wp) team_points_wp else `Team Points`,
           `Team Points per Appearance` =

@@ -4,7 +4,7 @@
 ### Each tab lives in modules/mod_<tab>.R and is handed the prepared data.
 ###
 ### Data prep (run from the project root when data/ is stale):
-###   Rscript data-raw/01_pull_sheets.R     Google Sheets -> data/{matches,seeds,wrestlers}.rds
+###   Rscript data-raw/01_pull_sheets.R     Google Sheets -> data/{matches,seeds,wrestlers}.rdswhat'
 ###   Rscript data-raw/02_prep_app_data.R   data/*.rds     -> data/app_tables.rds
 
 library(shiny)
@@ -51,11 +51,11 @@ for (f in c(
 ui <- page_navbar(
   title = "NCAA Wrestling Tournament Results",
   theme = bs_theme(preset = "cerulean"),
-  nav_panel("Individual Season Data", individual_season_ui("individual", app_data)),
   nav_panel("Individual Career Data", careers_ui("careers", app_data)),
+  nav_panel("Individual Season Data", individual_season_ui("individual", app_data)),
   nav_panel("Team Scores by Season", team_season_ui("team", app_data)),
   nav_panel("Team History", team_history_ui("team_history", app_data)),
-  nav_panel("Weight Class Brackets", brackets_ui("brackets", app_data)),
+  nav_panel("Individual Brackets", brackets_ui("brackets", app_data)),
   nav_panel("Seed Performance", seed_performance_ui("seeds", app_data)),
   nav_panel("Year Rundown", year_rundown_ui("year_rundown", app_data)),
   nav_panel("Match Finder", match_browser_ui("matches_browse", app_data)),

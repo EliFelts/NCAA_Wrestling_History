@@ -39,7 +39,7 @@ team_season_ui <- function(id, data) {
     layout_columns(
       col_widths = c(6, 6, 6),
       card(
-        card_header("Team Scores by Year", info_icon(scoring_caveat)),
+        card_header("Team Scores by Year"),
         DTOutput(ns("teamscores_table")),
         full_screen = TRUE
       ),
@@ -84,7 +84,14 @@ team_season_server <- function(id, data) {
     output$teamscores_table <- renderDT({
       dat <- teamscores_reactive() %>%
         transmute(
-          Team = team, Year = year, Place = .place, Score = .score,
+          Team = team, Year = year, Place = .place,
+          `Recon. Pts` = .score,
+          `Off. Score` = official_score,
+          # blank the delta for the rare years with no official score on file
+          `Δ` = ifelse(
+            is.na(official_score), NA_real_,
+            round(.score - official_score, 1)
+          ),
           Qualifiers = qualifiers, Champs = champs,
           Finalists = finalists, AA = aa,
           `Bonus Points` = bonus_points, Era = era
@@ -93,8 +100,12 @@ team_season_server <- function(id, data) {
       dt(
         dat,
         selection = list(mode = "single"),
+        rownames = FALSE,
         caption = scoring_caption(),
-        options = list(pageLength = 25)
+        options = list(
+          pageLength = 25,
+          order = list(list(3, "desc"))
+        )
       )
     })
 
@@ -124,6 +135,6 @@ team_season_server <- function(id, data) {
         )
     })
 
-    match_table_server("matches", team_matches_reactive, show_year = TRUE)
+    match_table_server("matches", team_matches_reactive, show_year = FALSE)
   })
 }

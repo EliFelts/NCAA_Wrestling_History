@@ -47,7 +47,7 @@ individual_season_ui <- function(id, data) {
     layout_columns(
       col_widths = c(6, 6),
       card(
-        card_header("Individual Tournament Summaries", info_icon(scoring_caveat)),
+        card_header("Individual Tournament Summaries"),
         season_table_ui(ns("summary")),
         full_screen = TRUE
       ),

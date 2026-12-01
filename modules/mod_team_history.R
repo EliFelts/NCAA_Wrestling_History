@@ -34,42 +34,35 @@ team_history_ui <- function(id, data) {
     sidebar = sidebar(
       width = 350,
       helpText(
-        "All-time team summaries. Tournament finishes use official team ",
-        "place; the individual counts use reconstructed placements."
+        "All-time team summaries. Tournament finishes and points use ",
+        "official NCAA team scores; individual titles and All-Americans ",
+        "count actual placements."
       ),
       sliderInput(
         ns("years"), "Year range",
         min = yr_rng[1], max = yr_rng[2], value = yr_rng, sep = ""
-      )
+      ),
+      helpText("Select a team below to see its season-by-season history.")
     ),
-    layout_columns(
-      col_widths = c(12, 6, 6, 12),
-      card(
-        card_header("All-Time Team Ledger", info_icon(scoring_caveat)),
-        DTOutput(ns("ledger")),
-        full_screen = TRUE
-      ),
-      card(
-        card_header("Season by Season -- Selected Team"),
-        DTOutput(ns("seasons")),
-        full_screen = TRUE
-      ),
-      card(
-        card_header("Champions & All-Americans -- Selected Team"),
-        DTOutput(ns("people")),
-        full_screen = TRUE
-      ),
-      card(
-        card_header("Individual Performances -- Selected Season"),
-        season_table_ui(ns("ind")),
-        full_screen = TRUE
-      )
-    )
+    # The ledger is the only thing shown on load -- full height, so rows are
+    # actually visible without scrolling. Selecting a team reveals the
+    # season/roster cards below it; selecting a season adds the individual-
+    # performances card. Keeping the ledger out of that reactive UI means its
+    # table isn't rebuilt every time the selection changes.
+    card(
+      card_header("All-Time Team Ledger"),
+      DTOutput(ns("ledger")),
+      full_screen = TRUE,
+      min_height = "500px"
+    ),
+    uiOutput(ns("detail_ui")),
+    uiOutput(ns("season_detail_ui"))
   )
 }
 
 team_history_server <- function(id, data) {
   moduleServer(id, function(input, output, session) {
+    ns <- session$ns
 
     ledger <- reactive({
       req(input$years)
@@ -119,14 +112,14 @@ team_history_server <- function(id, data) {
     })
 
     output$ledger <- renderDT({
-      # Best (col 6) is a place integer; show the label but sort ascending
-      # (1st is best) -- it is already the raw integer so a plain asc sort works.
+      # Best (col 6) is the raw official place integer, so a plain ascending
+      # sort puts 1st on top. No scoring caption: everything here is official
+      # scores or actual placements, nothing reconstructed.
       dt(
         ledger(),
         selection = "single",
         rownames = FALSE,
         filter = "top",
-        caption = scoring_caption(),
         options = list(pageLength = 25, order = list(list(2, "desc")))
       )
     })
@@ -218,6 +211,48 @@ team_history_server <- function(id, data) {
 
     season_table_server("ind", ind_seasons)
 
-    reactive(selected_team())
+    # Depends only on the TEAM selection -- selecting a season below must not
+    # invalidate this block, or the seasons table it contains would be torn
+    # down and rebuilt on every click, wiping out the very selection that
+    # triggered it.
+    output$detail_ui <- renderUI({
+      st <- selected_team()
+      if (nrow(st) == 0) return(NULL)
+
+      # min_height, not just height: with the ledger card and (soon) the
+      # individual-performances card also competing for the same fillable
+      # column, a bare `height` is only a flex-basis -- flex-shrink still
+      # crushes it toward 0 once the others eat the viewport. min_height is
+      # what flexbox actually treats as a floor. The tab's content area
+      # scrolls once things don't fit (same "scrolls inside the tab, not the
+      # window" pattern as everywhere else in the app).
+      layout_columns(
+        col_widths = c(6, 6),
+        card(
+          card_header(sprintf("Season by Season -- %s", st$Team)),
+          DTOutput(ns("seasons")),
+          full_screen = TRUE,
+          min_height = "450px"
+        ),
+        card(
+          card_header(sprintf("Champions & All-Americans -- %s", st$Team)),
+          DTOutput(ns("people")),
+          full_screen = TRUE,
+          min_height = "450px"
+        )
+      )
+    })
+
+    # Separate output so it can depend on the season selection without
+    # touching the seasons/people block above.
+    output$season_detail_ui <- renderUI({
+      req(nrow(selected_season()) > 0)
+      card(
+        card_header("Individual Performances -- Selected Season"),
+        season_table_ui(ns("ind")),
+        full_screen = TRUE,
+        min_height = "450px"
+      )
+    })
   })
 }

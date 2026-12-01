@@ -58,7 +58,7 @@ seed_performance_ui <- function(id, data) {
         full_screen = TRUE
       ),
       card(
-        card_header("Seasons for Selected Seed", info_icon(scoring_caveat)),
+        card_header("Seasons for Selected Seed"),
         season_table_ui(ns("seasons")),
         full_screen = TRUE
       ),

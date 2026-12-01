@@ -9,10 +9,11 @@
 ###   Ultimate Road Warrior -- most wins on the consolation side of the
 ###                        bracket (lost early, wrestled all the way back)
 ###
-### Official team scores come from data$team_scores_official (recorded NCAA
-### finals 1929-2012; computed from match results elsewhere -- flagged).
-### Everything else reads existing prepared tables live. Selecting a wrestler
-### in champions / Gorriaran / road-warrior drills to their matches.
+### Official team scores come from data$team_scores_official: recorded NCAA
+### final standings 1929-2026, computed from match results only for 1928,
+### 1931 and 1933 (flagged). Everything else reads existing prepared tables
+### live. Selecting a wrestler in champions / Gorriaran / road-warrior drills
+### to their matches.
 
 library(shiny)
 library(bslib)
@@ -54,7 +55,7 @@ year_rundown_ui <- function(id, data) {
     layout_columns(
       col_widths = c(7, 5, 12, 5, 7, 12),
       card(
-        card_header("Team Leaderboard", info_icon(scoring_caveat)),
+        card_header("Team Leaderboard"),
         textOutput(ns("official_note")),
         DTOutput(ns("teams_table")),
         full_screen = TRUE
@@ -208,8 +209,9 @@ year_rundown_server <- function(id, data) {
         "Official column: recorded NCAA final standings."
       } else {
         paste0(
-          "Official column: COMPUTED from match results minus documented ",
-          "deductions -- a few points off true finals (more so 2009-2012)."
+          "Official column: no recorded final standings for this year, so ",
+          "it is COMPUTED from match results -- may be a few points off the ",
+          "true finals."
         )
       }
       paste0(base, ded_txt)
@@ -254,7 +256,7 @@ year_rundown_server <- function(id, data) {
       dat <- awards_year() %>%
         transmute(Award = award, Wrestler = wrestler, Team = team,
                   Weight = weight, Record = record)
-      dt(dat, selection = "single", rownames = FALSE, options = list(dom = "t"))
+      dt(dat, selection = "none", rownames = FALSE, options = list(dom = "t"))
     })
 
     # ---- Gorriaran ---------------------------------------------
@@ -315,17 +317,30 @@ year_rundown_server <- function(id, data) {
 
     picked <- reactiveVal(NULL)
 
+    # Only one of the three tables holds a selection at a time: picking in one
+    # clears the other two, so going back to a table always takes one click
+    # (otherwise its old highlighted row has to be clicked off first).
+    pick_tables <- c("champs_table", "gorriaran_table", "road_warrior_table")
+    clear_others <- function(keep) {
+      for (t in setdiff(pick_tables, keep)) {
+        DT::selectRows(DT::dataTableProxy(t), NULL)
+      }
+    }
+
     observeEvent(input$champs_table_rows_selected, {
       row <- champs_year()[input$champs_table_rows_selected, ]
       picked(list(wid = row$wrestler_id, year = row$Year, weight = row$Weight))
+      clear_others("champs_table")
     })
     observeEvent(input$gorriaran_table_rows_selected, {
       row <- gorriaran_year()[input$gorriaran_table_rows_selected, ]
       picked(list(wid = row$wrestler_id, year = row$year, weight = row$weight_class))
+      clear_others("gorriaran_table")
     })
     observeEvent(input$road_warrior_table_rows_selected, {
       row <- road_warrior_year()[input$road_warrior_table_rows_selected, ]
       picked(list(wid = row$wrestler_id, year = row$year, weight = row$weight_class))
+      clear_others("road_warrior_table")
     })
     observeEvent(input$year, picked(NULL))
 
@@ -343,6 +358,5 @@ year_rundown_server <- function(id, data) {
 
     match_table_server("matches", matches_reactive, show_year = FALSE)
 
-    reactive(picked())
   })
 }
