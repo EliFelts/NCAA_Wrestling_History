@@ -17,12 +17,17 @@ conflicts_prefer(
 
 source("R/fn_careers.R")
 source("R/fn_ids.R")
-source("R/fn_scoring.R")
 source("R/fn_placement.R")
 source("R/fn_eras.R")
+source("R/fn_teams.R")
 
-wrestlers_master <- readRDS("data/wrestlers.rds")
-matches_master <- readRDS("data/matches.rds")
+# Team names go through the same canon_team() map as the reference tables, so
+# match data and official standings agree (and internal splits like
+# "Minnesota State" / "Minnesota State-Mankato" merge).
+wrestlers_master <- readRDS("data/wrestlers.rds") %>%
+  mutate(team = canon_team(team))
+matches_master <- readRDS("data/matches.rds") %>%
+  mutate(winner_team = canon_team(winner_team), loser_team = canon_team(loser_team))
 
 if (!file.exists("data/reference_tables.rds")) {
   stop("data/reference_tables.rds not found -- run: Rscript data-raw/01_read_reference_xlsx.R")
@@ -38,11 +43,22 @@ reference_tables <- readRDS("data/reference_tables.rds")
 # bonus points + a 1.0 champ / 0.5 consolation advancement point (the same
 # rule the official-score path uses). This roll-up is per wrestler-season;
 # it joins onto wrestlers_master to make wrestlers_wp, which feeds the lot.
+#
+# Years where the official standings gave pigtail wins NO team points at all --
+# not the advancement point and not bonus. 2026: the recorded finals match the
+# prelim-free reconstruction exactly for every pigtail team (Oklahoma 10, not
+# 12 with its pigtail major; Utah Valley 7, not 10.5). That contradicts the
+# 2013-2025 finals, where pigtails scored normally. Possibly a scorer error,
+# but we follow the official result. Pending confirmation -- if it turns out
+# to be an error, drop 2026 from this vector and rerun.
+no_pigtail_points_years <- c(2026)
+
 prelim_points_by_season <- matches_master %>%
   filter(
     as.character(round) %in% c("Prelim", "Consolation Prelim"),
     is.na(result) | result != "Bye",
-    !is.na(winner_wrestler_id)
+    !is.na(winner_wrestler_id),
+    !year %in% no_pigtail_points_years
   ) %>%
   group_by(wrestler_id = winner_wrestler_id, year, weight_class) %>%
   summarize(
@@ -86,9 +102,15 @@ ind_years_formatted <- wrestlers_master %>%
   )
 
 # Career tables ---------------------------------------------------------------
+#
+# Best-4 (default) and all-seasons variants, same pair pattern as the bracket
+# field/summary tables below -- the Careers tab toggles between them.
 
-careers_summary <- build_careers_summary(wrestlers_wp)
-careers_formatted <- format_careers(careers_summary) %>%
+careers_summary_best4 <- build_careers_summary(wrestlers_wp, cap = 4)
+careers_summary_all <- build_careers_summary(wrestlers_wp, cap = Inf)
+careers_formatted_best4 <- format_careers(careers_summary_best4) %>%
+  mutate(Era = tournament_era(career_start))
+careers_formatted_all <- format_careers(careers_summary_all) %>%
   mutate(Era = tournament_era(career_start))
 
 # Team tables --------------------------------------------------------------
@@ -167,9 +189,10 @@ pigtail_points <- matches_master %>%
     as.character(round) %in% c("Prelim", "Consolation Prelim"),
     is.na(result) | result != "Bye",
     !is.na(winner_wrestler_id), !is.na(winner_team),
-    !year %in% recorded_years
+    !year %in% recorded_years,
+    !year %in% no_pigtail_points_years
   ) %>%
-  mutate(side = if_else(round == "Prelim", "champ", "consolation")) %>%
+  mutate(side =if_else(round == "Prelim", "champ", "consolation")) %>%
   left_join(pigtail_adv_value, by = c("year", "side")) %>%
   mutate(pigtail_pts = coalesce(bonus_points, 0) + coalesce(adv_value, 0)) %>%
   group_by(year, team = winner_team) %>%
@@ -208,6 +231,25 @@ team_results_annual <- team_results_annual %>%
   ) %>%
   left_join(deduction_by_team, by = c("year", "team"))
 
+# Name check: official team-years with no team of that name in the match data.
+# Each one is either a missing alias (fix in R/fn_teams.R) or a team whose
+# wrestlers are missing from the match data. Known leftovers (2026-11), none
+# an alias problem:
+#   1938 F&M, Princeton, Nebraska, Syracuse; 1951 UCLA; 1978 Hobart -- scored
+#     officially but have no wrestlers in the match data
+#   1951 San Francisco -- match data has San Francisco State; may be USF
+#   1966 Cal Poly-Pomona -- match data says "Cal Poly" that year only
+#   1981 SIU-Carbondale -- match data has SIU-Edwardsville (17 recon pts) and
+#     official has no Edwardsville row
+unmatched_official <- team_scores_official %>%
+  anti_join(team_results_annual, by = c("year", "team"))
+if (nrow(unmatched_official) > 0) {
+  message(
+    nrow(unmatched_official), " official team-year(s) with no match-data team: ",
+    paste0(unmatched_official$year, " ", unmatched_official$team, collapse = "; ")
+  )
+}
+
 tournament_awards <- reference_tables$tournament_awards
 
 # Weight-class bracket tables ---------------------------------------------
@@ -232,7 +274,6 @@ career_totals_for <- function(w, best_n) {
     summarize(
       career_points = sum(team_points, na.rm = TRUE),
       career_points_wp = sum(team_points_wp, na.rm = TRUE),
-      career_resume = sum(placement_to_points(placement)),
       career_aa = sum(!is.na(placement)),
       career_titles = sum(placement %in% "First"),
       career_finalists = sum(placement %in% c("First", "Second")),
@@ -248,7 +289,6 @@ bracket_field_base <- wrestlers_wp %>%
     appearance_no = row_number(),
     prior_points = lag(cumsum(coalesce(team_points, 0)), default = 0),
     prior_points_wp = lag(cumsum(coalesce(team_points_wp, 0)), default = 0),
-    prior_resume = lag(cumsum(placement_to_points(placement)), default = 0),
     prior_aa = lag(cumsum(!is.na(placement)), default = 0),
     prior_titles = lag(cumsum(placement %in% "First"), default = 0),
     prior_finalists = lag(cumsum(placement %in% c("First", "Second")), default = 0)
@@ -278,9 +318,9 @@ build_bracket_field <- function(career_totals) {
       year, weight_class, wrestler_id, Wrestler, team, seed,
       placement, place_rank, season_points = team_points,
       season_points_wp = team_points_wp, appearance_no,
-      prior_points, prior_points_wp, prior_resume, prior_aa, prior_titles,
+      prior_points, prior_points_wp, prior_aa, prior_titles,
       prior_finalists,
-      career_points, career_points_wp, career_resume, career_aa, career_titles,
+      career_points, career_points_wp, career_aa, career_titles,
       career_finalists
     ) %>%
     add_era_cols(year)
@@ -293,14 +333,12 @@ build_bracket_summary <- function(bracket_field) {
       entrants = n(),
       returning_points = sum(prior_points),
       returning_points_wp = sum(prior_points_wp),
-      returning_resume = sum(prior_resume),
       returning_aa = sum(prior_aa > 0),
       returning_aa_finishes = sum(prior_aa),
       returning_champs = sum(prior_titles > 0),
       returning_finalists = sum(prior_finalists > 0),
       career_points = sum(career_points),
       career_points_wp = sum(career_points_wp),
-      career_resume = sum(career_resume),
       career_aa_finishes = sum(career_aa),
       career_champs = sum(career_titles > 0),
       career_title_total = sum(career_titles),
@@ -312,7 +350,7 @@ build_bracket_summary <- function(bracket_field) {
     ) %>%
     left_join(match_shape, by = c("year", "weight_class")) %>%
     add_era_cols(year) %>%
-    arrange(desc(returning_resume))
+    arrange(desc(returning_points))
 }
 
 bracket_field_best4 <- build_bracket_field(career_totals_for(wrestlers_wp, 4))
@@ -383,8 +421,8 @@ app_data <- list(
   wrestlers_master = wrestlers_master,
   matches_master = matches_master,
   ind_years_formatted = ind_years_formatted,
-  careers_summary = careers_summary,
-  careers_formatted = careers_formatted,
+  careers_formatted_best4 = careers_formatted_best4,
+  careers_formatted_all = careers_formatted_all,
   team_choices = team_choices,
   team_results_annual = team_results_annual,
   bracket_field_best4 = bracket_field_best4,

@@ -323,10 +323,10 @@ individual_id,name,team,weight_class,year,seed,placement,wrestler,source_wrestle
 171,Alan Utter,Pittsburgh,134,1989,NA,NA,Alan Utter (Pittsburgh),Alan Utter_1988-1990,seed<=2025
 171,Alan Utter,Pittsburgh,142,1990,NA,NA,Alan Utter (Pittsburgh),Alan Utter_1988-1990,seed<=2025
 172,Alan Uyeda,Princeton,130,1969,NA,NA,Alan Uyeda (Princeton),Alan Uyeda_1969-1969,seed<=2025
-173,Alan W aters,Missouri,125,2011,10,NA,Alan W aters (Missouri),Alan W aters_2011-2011,seed<=2025
-174,Alan Waters,Missouri,125,2012,3,NA,Alan Waters (Missouri),Alan Waters_2012-2015,seed<=2025
-174,Alan Waters,Missouri,125,2013,1,Fourth,Alan Waters (Missouri),Alan Waters_2012-2015,seed<=2025
-174,Alan Waters,Missouri,125,2015,1,Third,Alan Waters (Missouri),Alan Waters_2012-2015,seed<=2025
+174,Alan Waters,Missouri,125,2011,10,NA,Alan W aters (Missouri),Alan Waters_2011-2015,seed<=2025
+174,Alan Waters,Missouri,125,2012,3,NA,Alan Waters (Missouri),Alan Waters_2011-2015,seed<=2025
+174,Alan Waters,Missouri,125,2013,1,Fourth,Alan Waters (Missouri),Alan Waters_2011-2015,seed<=2025
+174,Alan Waters,Missouri,125,2015,1,Third,Alan Waters (Missouri),Alan Waters_2011-2015,seed<=2025
 175,Alan Weber,Purdue,142,1984,NA,NA,Alan Weber (Purdue),Alan Weber_1984-1984,seed<=2025
 176,Albert Campbell,Illinois,145,1928,NA,NA,Albert Campbell (Illinois),Albert Campbell_1928-1930,seed<=2025
 176,Albert Campbell,Illinois,145,1930,NA,NA,Albert Campbell (Illinois),Albert Campbell_1928-1930,seed<=2025
@@ -3199,8 +3199,8 @@ individual_id,name,team,weight_class,year,seed,placement,wrestler,source_wrestle
 1778,C.P. Schlatter,Minnesota,157,2007,NA,Sixth,C.P. Schlatter (Minnesota),C.P. Schlatter_2005-2008,seed<=2025
 1778,C.P. Schlatter,Minnesota,157,2008,5,NA,C.P. Schlatter (Minnesota),C.P. Schlatter_2005-2008,seed<=2025
 1779,C.R. Chandler,Navy,128,1939,NA,NA,C.R. Chandler (Navy),C.R. Chandler_1939-1939,seed<=2025
-1780,CJ Composto,Penn,141,2022,12,Eighth,CJ Composto (Pennsylvania),CJ Composto_2022-2025,seed<=2025
-1780,CJ Composto,Penn,141,2025,10,Fourth,CJ Composto (Pennsylvania),CJ Composto_2022-2025,seed<=2025
+1780,CJ Composto,Penn,141,2022,12,Eighth,CJ Composto (Pennsylvania),CJ Composto_2022-2026,seed<=2025
+1780,CJ Composto,Penn,141,2025,10,Fourth,CJ Composto (Pennsylvania),CJ Composto_2022-2026,seed<=2025
 1780,CJ Composto,Penn,141,2026,11,Seventh,CJ Composto (Penn),NA,linked-2026
 1781,Cade DeVos,South Dakota State,157,2021,18,NA,Cade DeVos (South Dakota State),Cade DeVos_2021-2025,seed<=2025
 1781,Cade DeVos,South Dakota State,174,2022,12,NA,Cade DeVos (South Dakota State),Cade DeVos_2021-2025,seed<=2025
@@ -4227,7 +4227,7 @@ individual_id,name,team,weight_class,year,seed,placement,wrestler,source_wrestle
 2310,Chuckie Connor,North Carolina,118,1997,NA,NA,Chuckie Connor (North Carolina),Chuckie Connor_1997-1999,seed<=2025
 2310,Chuckie Connor,North Carolina,118,1998,12,NA,Chuckie Connor (North Carolina),Chuckie Connor_1997-1999,seed<=2025
 2310,Chuckie Connor,North Carolina,125,1999,7,NA,Chuckie Connor (North Carolina),Chuckie Connor_1997-1999,seed<=2025
-2311,Cj Composto,Penn,141,2024,22,NA,Cj Composto (Pennsylvania),Cj Composto_2024-2024,seed<=2025
+1780,CJ Composto,Penn,141,2024,22,NA,Cj Composto (Pennsylvania),CJ Composto_2022-2026,seed<=2025
 2312,Claburn White,Oklahoma State,175,1950,4,NA,Claburn White (Oklahoma State),Claburn White_1950-1950,seed<=2025
 2313,Clair Argento,Wyoming,137,1961,NA,NA,Clair Argento (Wyoming),Clair Argento_1961-1963,seed<=2025
 2313,Clair Argento,Wyoming,137,1963,3,NA,Clair Argento (Wyoming),Clair Argento_1961-1963,seed<=2025
@@ -8543,7 +8543,7 @@ individual_id,name,team,weight_class,year,seed,placement,wrestler,source_wrestle
 4621,Garrett Thompson,Ohio,174,2026,24,NA,Garrett Thompson (Ohio),NA,linked-2026
 4622,Garry Castelli,Alabama,177,1973,NA,NA,Garry Castelli (Alabama),Garry Castelli_1973-1973,seed<=2025
 4623,Garry Miller,Cincinnati,134,1970,NA,NA,Garry Miller (Cincinnati),Garry Miller_1970-1972,seed<=2025
-4624,Garry Miller,Cincinnati,142,1972,NA,NA,Garry Miller (Cincinnati),Garry Miller_1972-1972,seed<=2025
+4623,Garry Miller,Cincinnati,142,1972,NA,NA,Garry Miller (Cincinnati),Garry Miller_1970-1972,seed<=2025
 4625,Garry Price,Slippery Rock,165,2005,NA,NA,Garry Price (Slippery Rock),Garry Price_2005-2005,seed<=2025
 4626,Garry Ridder,Maryville,118,1935,NA,NA,Garry Ridder (Maryville),Garry Ridder_1935-1935,seed<=2025
 4627,Garry Stensland,Oregon,275,1960,NA,NA,Garry Stensland (Oregon),Garry Stensland_1960-1961,seed<=2025
@@ -9957,9 +9957,9 @@ individual_id,name,team,weight_class,year,seed,placement,wrestler,source_wrestle
 5437,J.P. Reese,Missouri,141,2003,12,NA,J.P. Reese (Missouri),J.P. Reese_2002-2003,seed<=2025
 5438,J.R. Plienis,Nebraska,275,1998,NA,NA,J.R. Plienis (Nebraska),J.R. Plienis_1998-1999,seed<=2025
 5438,J.R. Plienis,Nebraska,285,1999,8,NA,J.R. Plienis (Nebraska),J.R. Plienis_1998-1999,seed<=2025
-5439,J.T Felix,Boise State,285,2013,11,NA,J.T Felix (Boise State),J.T Felix_2013-2014,seed<=2025
-5439,J.T Felix,Boise State,285,2014,8,NA,J.T Felix (Boise State),J.T Felix_2013-2014,seed<=2025
-5440,J.T. Felix,Boise State,285,2011,NA,NA,J.T. Felix (Boise State),J.T. Felix_2011-2011,seed<=2025
+5440,J.T. Felix,Boise State,285,2013,11,NA,J.T Felix (Boise State),J.T. Felix_2011-2014,seed<=2025
+5440,J.T. Felix,Boise State,285,2014,8,NA,J.T Felix (Boise State),J.T. Felix_2011-2014,seed<=2025
+5440,J.T. Felix,Boise State,285,2011,NA,NA,J.T. Felix (Boise State),J.T. Felix_2011-2014,seed<=2025
 5441,J.W. Hammer,West Virginia,155,1939,NA,NA,J.W. Hammer (West Virginia),J.W. Hammer_1939-1939,seed<=2025
 5442,Jim Ferguson,Michigan State,167,1957,NA,NA,Jim Ferguson (Michigan State),JIm Ferguson_1957-1959,seed<=2025
 5442,Jim Ferguson,Michigan State,167,1958,NA,Third,Jim Ferguson (Michigan State),JIm Ferguson_1957-1959,seed<=2025
@@ -10086,7 +10086,7 @@ individual_id,name,team,weight_class,year,seed,placement,wrestler,source_wrestle
 5513,Jack Spencer,Northwestern,134,1932,NA,NA,Jack Spencer (Northwestern),Jack Spencer_1932-1932,seed<=2025
 5514,Jack St. Clair,Oklahoma State,155,1946,NA,Second,Jack St. Clair (Oklahoma State),Jack St. Clair_1946-1947,seed<=2025
 5514,Jack St. Clair,Oklahoma State,155,1947,3,NA,Jack St. Clair (Oklahoma State),Jack St. Clair_1946-1947,seed<=2025
-5515,Jack St. Clair,Oklahoma State,160,1948,NA,First,Jack St. Clair (Oklahoma State),Jack St._1948-1948,seed<=2025
+5514,Jack St. Clair,Oklahoma State,160,1948,NA,First,Jack St. Clair (Oklahoma State),Jack St. Clair_1946-1947,seed<=2025
 5516,Jack Stanbro,Ithaca,191,1960,NA,Second,Jack Stanbro (Ithaca),Jack Stanbro_1960-1960,seed<=2025
 5517,Jack Stanbrook,SUNY-Cortland,191,1957,NA,NA,Jack Stanbrook (SUNY-Cortland),Jack Stanbrook_1957-1957,seed<=2025
 5518,Jack Sullivan,Penn,136,1947,NA,NA,Jack Sullivan (Pennsylvania),Jack Sullivan_1947-1947,seed<=2025
@@ -11445,9 +11445,9 @@ individual_id,name,team,weight_class,year,seed,placement,wrestler,source_wrestle
 6224,Jevon Morris,Appalachian State,126,1989,NA,NA,Jevon Morris (Appalachian State),Jevon Morris_1989-1991,seed<=2025
 6224,Jevon Morris,Appalachian State,134,1991,NA,NA,Jevon Morris (Appalachian State),Jevon Morris_1989-1991,seed<=2025
 6225,Jewerl Thomas,UCLA,275,1977,NA,NA,Jewerl Thomas (UCLA),Jewerl Thomas_1977-1977,seed<=2025
-6226,Jha`Quan Anderson,Gardner-Webb,184,2023,32,NA,Jha`Quan Anderson (Gardner-Webb),Jha`Quan Anderson_2023-2024,seed<=2025
-6226,Jha`Quan Anderson,Gardner-Webb,184,2024,29,NA,Jha`Quan Anderson (Gardner-Webb),Jha`Quan Anderson_2023-2024,seed<=2025
-6227,Jhaquan Anderson,Gardner-Webb,184,2021,32,NA,Jhaquan Anderson (Gardner-Webb),Jhaquan Anderson_2021-2021,seed<=2025
+6226,Jha'Quan Anderson,Gardner-Webb,184,2023,32,NA,Jha`Quan Anderson (Gardner-Webb),Jha'Quan Anderson_2021-2024,seed<=2025
+6226,Jha'Quan Anderson,Gardner-Webb,184,2024,29,NA,Jha`Quan Anderson (Gardner-Webb),Jha'Quan Anderson_2021-2024,seed<=2025
+6226,Jha'Quan Anderson,Gardner-Webb,184,2021,32,NA,Jhaquan Anderson (Gardner-Webb),Jha'Quan Anderson_2021-2024,seed<=2025
 6228,Jim Abbott,Wisconsin,126,1973,NA,NA,Jim Abbott (Wisconsin),Jim Abbott_1973-1973,seed<=2025
 6229,Jim Adams,Temple,126,1970,NA,NA,Jim Adams (Temple),Jim Adams_1970-1972,seed<=2025
 6229,Jim Adams,Temple,126,1972,NA,NA,Jim Adams (Temple),Jim Adams_1970-1972,seed<=2025
@@ -13638,15 +13638,15 @@ individual_id,name,team,weight_class,year,seed,placement,wrestler,source_wrestle
 7428,Josh Terao,American,133,2019,19,NA,Josh Terao (American),Josh Terao_2017-2019,seed<=2025
 7429,Josh Veltre,Bloomsburg,165,2013,9,NA,Josh Veltre (Bloomsburg),Josh Veltre_2013-2014,seed<=2025
 7429,Josh Veltre,Bloomsburg,165,2014,28,NA,Josh Veltre (Bloomsburg),Josh Veltre_2013-2014,seed<=2025
-7430,Josh W ine,VMI,285,2011,NA,NA,Josh W ine (Virginia Military),Josh W ine_2011-2011,seed<=2025
+7434,Josh Wine,VMI,285,2011,NA,NA,Josh W ine (Virginia Military),Josh Wine_2008-2011,seed<=2025
 7431,Josh Wagner,Missouri,149,2007,NA,NA,Josh Wagner (Missouri),Josh Wagner_2007-2008,seed<=2025
 7431,Josh Wagner,Missouri,149,2008,NA,NA,Josh Wagner (Missouri),Josh Wagner_2007-2008,seed<=2025
 7432,Josh Weidman,Maryland,165,2000,NA,NA,Josh Weidman (Maryland),Josh Weidman_2000-2001,seed<=2025
 7432,Josh Weidman,Maryland,165,2001,NA,NA,Josh Weidman (Maryland),Josh Weidman_2000-2001,seed<=2025
 7433,Josh Wilson,Utah Valley,149,2012,NA,NA,Josh Wilson (Utah Valley),Josh Wilson_2012-2013,seed<=2025
 7433,Josh Wilson,Utah Valley,149,2013,15,NA,Josh Wilson (Utah Valley),Josh Wilson_2012-2013,seed<=2025
-7434,Josh Wine,VMI,285,2008,NA,NA,Josh Wine (Virginia Military),Josh Wine_2008-2009,seed<=2025
-7434,Josh Wine,VMI,285,2009,NA,NA,Josh Wine (Virginia Military),Josh Wine_2008-2009,seed<=2025
+7434,Josh Wine,VMI,285,2008,NA,NA,Josh Wine (Virginia Military),Josh Wine_2008-2011,seed<=2025
+7434,Josh Wine,VMI,285,2009,NA,NA,Josh Wine (Virginia Military),Josh Wine_2008-2011,seed<=2025
 7435,Josh Wooton,Northern Illinois,141,2003,NA,NA,Josh Wooton (Northern Illinois),Josh Wooton_2003-2006,seed<=2025
 7435,Josh Wooton,Northern Illinois,149,2004,NA,NA,Josh Wooton (Northern Illinois),Josh Wooton_2003-2006,seed<=2025
 7435,Josh Wooton,Northern Illinois,141,2005,NA,NA,Josh Wooton (Northern Illinois),Josh Wooton_2003-2006,seed<=2025
@@ -14073,7 +14073,7 @@ individual_id,name,team,weight_class,year,seed,placement,wrestler,source_wrestle
 7658,Ken Davis,Wright State,158,1985,NA,NA,Ken Davis (Wright State),Ken Davis_1985-1985,seed<=2025
 7659,Ken Donaldson,Air Force,126,1970,NA,NA,Ken Donaldson (Air Force),Ken Donaldson_1970-1971,seed<=2025
 7659,Ken Donaldson,Air Force,126,1971,6,Second,Ken Donaldson (Air Force),Ken Donaldson_1970-1971,seed<=2025
-7660,Ken Donaldson,UCLA,134,1974,4,NA,Ken Donaldson (UCLA),Ken Donaldson_1974-1974,seed<=2025
+7659,Ken Donaldson,UCLA,134,1974,4,NA,Ken Donaldson (UCLA),Ken Donaldson_1970-1971,seed<=2025
 7661,Ken Droegemueller,Minnesota State-Mankato,137,1963,NA,NA,Ken Droegemueller (Minnesota State-Manka),Ken Droegemueller_1963-1964,seed<=2025
 7661,Ken Droegemueller,Minnesota State,130,1964,NA,NA,Ken Droegemueller (Minnesota State),Ken Droegemueller_1963-1964,seed<=2025
 7662,Ken Ellis,Kansas State,275,1954,NA,Fourth,Ken Ellis (Kansas State),Ken Ellis_1954-1955,seed<=2025
@@ -14991,7 +14991,7 @@ individual_id,name,team,weight_class,year,seed,placement,wrestler,source_wrestle
 8161,LeRoy McGuirk,Oklahoma State,155,1931,NA,First,LeRoy McGuirk (Oklahoma State),LeRoy McGuirk_1930-1932,seed<=2025
 8161,LeRoy McGuirk,Oklahoma State,174,1932,NA,Second,LeRoy McGuirk (Oklahoma State),LeRoy McGuirk_1930-1932,seed<=2025
 8162,Leandro Torres,Cal Poly,150,1970,NA,NA,Leandro Torres (Cal Poly),Leandro Torres_1970-1970,seed<=2025
-8163,Leandro Torres,Cal Poly,142,1971,NA,Third,Leandro Torres (Cal Poly),Leandro Torres_1971-1971,seed<=2025
+8162,Leandro Torres,Cal Poly,142,1971,NA,Third,Leandro Torres (Cal Poly),Leandro Torres_1970-1970,seed<=2025
 8164,Leb Wizitzer,CCNY,175,1940,NA,NA,Leb Wizitzer (CCNY),Leb Wizitzer_1940-1940,seed<=2025
 8165,Ledger Stecker,Oklahoma,155,1947,NA,Third,Ledger Stecker (Oklahoma),Ledger Stecker_1947-1947,seed<=2025
 8166,Lee Allen,Oregon,130,1957,2,NA,Lee Allen (Oregon),Lee Allen_1957-1957,seed<=2025
@@ -19029,7 +19029,7 @@ individual_id,name,team,weight_class,year,seed,placement,wrestler,source_wrestle
 10228,Pete Russo,Arizona State,123,1965,NA,NA,Pete Russo (Arizona State),Pete Russo_1965-1966,seed<=2025
 10228,Pete Russo,Arizona State,123,1966,NA,NA,Pete Russo (Arizona State),Pete Russo_1965-1966,seed<=2025
 10229,Pete Sandberg,Winona State,152,1968,NA,NA,Pete Sandberg (Winona State),Pete Sandberg_1968-1969,seed<=2025
-10230,Pete Sandberg,Winona State,145,1969,NA,NA,Pete Sandberg (Winona State),Pete Sandberg_1969-1969,seed<=2025
+10229,Pete Sandberg,Winona State,145,1969,NA,NA,Pete Sandberg (Winona State),Pete Sandberg_1968-1969,seed<=2025
 10231,Pete Schuyler,Lehigh,134,1982,9,NA,Pete Schuyler (Lehigh),Pete Schuyler_1982-1983,seed<=2025
 10231,Pete Schuyler,Lehigh,134,1983,3,Third,Pete Schuyler (Lehigh),Pete Schuyler_1982-1983,seed<=2025
 10232,Pete Serafine,RIT,152,1967,NA,NA,Pete Serafine (RIT),Pete Serafine_1967-1967,seed<=2025
@@ -21363,7 +21363,7 @@ individual_id,name,team,weight_class,year,seed,placement,wrestler,source_wrestle
 11494,Scott Turner,North Carolina State,150,1988,2,First,Scott Turner (North Carolina State),Scott Turner_1984-1988,seed<=2025
 11495,Scott Ulrich,Air Force,275,1988,NA,NA,Scott Ulrich (Air Force),Scott Ulrich_1988-1989,seed<=2025
 11495,Scott Ulrich,Air Force,275,1989,NA,NA,Scott Ulrich (Air Force),Scott Ulrich_1988-1989,seed<=2025
-11496,Scott W inston,Rutgers,165,2011,8,NA,Scott W inston (Rutgers),Scott W inston_2011-2011,seed<=2025
+11502,Scott Winston,Rutgers,165,2011,8,NA,Scott W inston (Rutgers),Scott Winston_2009-2013,seed<=2025
 11497,Scott Weaver,Air Force,130,1969,NA,NA,Scott Weaver (Air Force),Scott Weaver_1969-1969,seed<=2025
 11498,Scott Whimpey,Weber State,167,1971,NA,NA,Scott Whimpey (Weber State),Scott Whimpey_1971-1971,seed<=2025
 11499,Scott Wickard,Michigan State,190,1974,NA,NA,Scott Wickard (Michigan State),Scott Wickard_1974-1975,seed<=2025
@@ -22926,7 +22926,7 @@ individual_id,name,team,weight_class,year,seed,placement,wrestler,source_wrestle
 12308,Todd Sterr,Clemson,118,1982,NA,NA,Todd Sterr (Clemson),Todd Sterr_1982-1983,seed<=2025
 12308,Todd Sterr,Clemson,118,1983,NA,NA,Todd Sterr (Clemson),Todd Sterr_1982-1983,seed<=2025
 12309,Todd Stevenson,Indiana PA,145,1968,NA,NA,Todd Stevenson (Indiana PA),Todd Stevenson_1968-1970,seed<=2025
-12310,Todd Stevenson,Indiana PA,150,1970,NA,NA,Todd Stevenson (Indiana PA),Todd Stevenson_1970-1970,seed<=2025
+12309,Todd Stevenson,Indiana PA,150,1970,NA,NA,Todd Stevenson (Indiana PA),Todd Stevenson_1968-1970,seed<=2025
 12311,Todd Sumter,Appalachian State,158,1981,NA,NA,Todd Sumter (Appalachian State),Todd Sumter_1981-1981,seed<=2025
 12312,Todd Wyckoff,Tennessee,190,1982,NA,NA,Todd Wyckoff (Tennessee),Todd Wyckoff_1982-1982,seed<=2025
 12313,Tolly Thompson,Nebraska,275,1994,11,NA,Tolly Thompson (Nebraska),Tolly Thompson_1994-1997,seed<=2025
@@ -23900,8 +23900,8 @@ individual_id,name,team,weight_class,year,seed,placement,wrestler,source_wrestle
 12810,Val Landes,Oklahoma State,160,1969,NA,NA,Val Landes (Oklahoma State),Val Landes_1969-1969,seed<=2025
 12811,Van Doughty,Western State,115,1962,NA,NA,Van Doughty (Western State),Van Doughty_1962-1962,seed<=2025
 12812,Vance Light,Drake,126,1992,NA,NA,Vance Light (Drake),Vance Light_1992-1992,seed<=2025
-12813,Vance VomBaur,Minnesota,141,2025,6,Eighth,Vance VomBaur (Minnesota),Vance VomBaur_2025-2025,seed<=2025
-12814,Vance Vombaur,Minnesota,141,2024,26,Eighth,Vance Vombaur (Minnesota),Vance Vombaur_2024-2024,seed<=2025
+12814,Vance Vombaur,Minnesota,141,2025,6,Eighth,Vance VomBaur (Minnesota),Vance Vombaur_2024-2026,seed<=2025
+12814,Vance Vombaur,Minnesota,141,2024,26,Eighth,Vance Vombaur (Minnesota),Vance Vombaur_2024-2026,seed<=2025
 12814,Vance Vombaur,Minnesota,141,2026,8,NA,Vance Vombaur (Minnesota),NA,linked-2026
 12815,Vane Overturff,Drake,158,1972,NA,NA,Vane Overturff (Drake),Vane Overturff_1972-1973,seed<=2025
 12815,Vane Overturff,Drake,150,1973,NA,NA,Vane Overturff (Drake),Vane Overturff_1972-1973,seed<=2025

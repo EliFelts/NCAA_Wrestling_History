@@ -100,4 +100,21 @@ wrestlers_master <- read_sheet("https://docs.google.com/spreadsheets/d/11TR6yUSc
     "year", "team"
   ))
 
+# 1970 126 lbs: Ken Donaldson (Air Force) lost his only match, a pigtail to
+# Tim Cech, but the sheet row has blank counting stats -- which blanked his
+# career team points. Fill in the same shape every other pigtail-only loser
+# has: 0-1 overall, 0-0 excluding prelims, no points.
+wrestlers_master <- wrestlers_master %>%
+  mutate(
+    .fix_donaldson = year == 1970 & weight_class == 126 &
+      wrestler == "Ken Donaldson (Air Force)" & is.na(wins),
+    wins = if_else(.fix_donaldson, 0, wins),
+    losses = if_else(.fix_donaldson, 1, losses),
+    wins_noprelim = if_else(.fix_donaldson, 0, wins_noprelim),
+    losses_noprelim = if_else(.fix_donaldson, 0, losses_noprelim),
+    team_points = if_else(.fix_donaldson, 0, team_points),
+    bonus_points = if_else(.fix_donaldson, 0, bonus_points)
+  ) %>%
+  select(-.fix_donaldson)
+
 saveRDS(wrestlers_master, "data/wrestlers.rds")

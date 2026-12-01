@@ -27,6 +27,7 @@ No historical rows change; year ranges "just grow".
 | `check_review.R` | dry-runs a hand-edited `identity_review.csv` — flags bad ids / unresolved rows, prints what would be appended. |
 | `append_year.R` | folds `identity_auto.csv` + the resolved `identity_review.csv` into `wrestler_identity.csv` (one row per wrestler-season, ids minted for new people). Refuses if the year is already there. |
 | `build_wrestlers.R` | rebuilds `data/wrestlers.rds` (+`individual_id`, derived `wrestler_id`) and re-stamps `data/matches.rds` (`winner_individual_id` / `loser_individual_id`) from the crosswalk. Counting stats carried through untouched. |
+| `audit_duplicates.R` | the "J'Den Cox bug" check: scans the whole crosswalk for one real person split across two `individual_id`s by a spelling variant of the same name (stray space, backtick apostrophe, dropped period, case) on the same team. `classify_year()`'s `tight_conflict` gate catches this going forward for newly-appended years; this catches ones already sitting in the crosswalk. Nonzero exit when it finds an unresolved candidate -- run it after any crosswalk edit. |
 | `../wrestler_identity.csv` | the crosswalk. System of record for "who is a distinct person". |
 | `../<year>/identity_auto.csv` | linked + new, auto-decided. Scan the `flag` column (transfers, multi-class moves, 2+ yr gaps). |
 | `../<year>/identity_review.csv` | the judgment calls. Fill `decision_individual_id` (link) **or** `decision_is_new = TRUE` (new person) per row. |
@@ -66,6 +67,7 @@ Rscript data-raw/identity/check_review.R       # validate the edits
 Rscript data-raw/identity/append_year.R        # grow wrestler_identity.csv
 Rscript data-raw/identity/fold_year.R          # add the year's match/wrestler/seed ROWS
 Rscript data-raw/identity/build_wrestlers.R    # key them: individual_id + derived wrestler_id
+Rscript data-raw/identity/audit_duplicates.R   # check for a same-name-split-by-typo (J'Den Cox bug)
 Rscript data-raw/01_read_reference_xlsx.R      # (once the year's official standings are in team_scores.xlsx)
 Rscript data-raw/02_prep_app_data.R            # -> data/app_tables.rds
 ```
@@ -99,3 +101,34 @@ the `wrestler_id` range on every returning wrestler.
 - 3 rows in `data/wrestlers.rds` have a season `year` outside their
   `wrestler_id` range (`Tom Best_1999-1992` reversed; `Bob Furlan` carries
   `Bob Funk`'s id).
+
+## The J'Den Cox bug
+
+J'Den Cox's career briefly looked broken: his 2014-2016 appearances were
+entered as `J\`Den Cox` (backtick standing in for an apostrophe) and 2017 as
+`J\`den Cox`, while the crosswalk's `name` used `J'den Cox` throughout. The
+`build_wrestlers.R` tight-key fallback (`tight_key(first_last)` vs.
+`tight_key(name)`, matched within `team`+`year`) already resolves this case —
+verified: all four seasons carry `individual_id` 5421.
+
+Auditing the full crosswalk for the same failure mode (`audit_duplicates.R`,
+same tight-key + same-team) turned up 7 more, all fixed by merging the pair
+and normalizing `name` / `source_wrestler_id` to one spelling:
+
+Alan W\_aters/Alan Waters (Missouri), CJ/Cj Composto (Penn), J.T/J.T.
+Felix (Boise State), Jha\`Quan/Jhaquan Anderson (Gardner-Webb), Josh
+W\_ine/Josh Wine (VMI), Scott W\_inston/Scott Winston (Rutgers), Vance
+VomBaur/Vombaur (Minnesota).
+
+The same audit also surfaced a **different, riskier** pattern: identical
+names (no spelling variance at all) on the same team, a year or two apart —
+Garry Miller (Cincinnati, 1970/1972), Jack St. Clair (Oklahoma State,
+1946-47/1948), John Eagleton (Oklahoma, 1953-54/1969), Leandro Torres (Cal
+Poly, 1970/1971), Pete Sandberg (Winona State, 1968/1969), Todd Stevenson
+(Indiana PA, 1968/1970). These read as plausible same-person splits from the
+*original* pre-`individual_id` build (not a text-normalization bug), but
+"identical name, same school" isn't enough on its own to merge safely --
+`known_distinct` in `audit_duplicates.R` already holds three lookalikes that
+are genuinely two people (Hugh Linn's 24-year gap; Jesse Rawls, a documented
+father/son at Michigan; Luke Smith's 11-year span and 4-class weight jump).
+Left for manual research/decision rather than auto-merged.

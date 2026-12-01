@@ -16,28 +16,9 @@ conflicts_prefer(dplyr::filter)
 
 xlsx <- function(file, sheet) read_excel(file.path("data-raw", file), sheet = sheet)
 
-# Team-name spellings in the reference books that differ from the match data's
-# canonical team names. Applied (after str_squish) to every reference table
-# that carries a team. Historical also-rans with no modern match-data entry
-# (Hobart, Oswego State, Chicago, San Francisco, ...) are left as-is -- their
-# standings rows are still valid, they just don't enrich with qualifier counts.
-team_aliases <- c(
-  "NC State" = "North Carolina State",
-  "Chattanooga" = "Tennessee-Chattanooga",
-  "CSU Bakersfield" = "Cal State-Bakersfield",
-  "SIU Edwardsville" = "SIU-Edwardsville",
-  "LIU" = "Long Island",
-  "Ohio" = "Ohio University",
-  "Cal Poly Pomona" = "Cal Poly-Pomona",
-  "North Dakota State University" = "North Dakota State",
-  "Northwest Missouri State" = "Northwest Missouri",
-  "SUNY Maritime" = "SUNY-Maritime College"
-)
-canon_team <- function(x) {
-  x <- str_squish(x)
-  hit <- match(x, names(team_aliases))
-  ifelse(is.na(hit), x, unname(team_aliases[hit]))
-}
+# Team-name spellings -> canonical names. One shared map (R/fn_teams.R),
+# applied to every reference table that carries a team.
+source("R/fn_teams.R")
 
 # Official final team standings, hand-compiled from NCAA records (deductions
 # already baked in). data-raw/team_scores.xlsx covers 1929-2026 -- every
