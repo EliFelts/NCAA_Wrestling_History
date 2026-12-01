@@ -1,0 +1,56 @@
+---
+title: "Comparing NCAA Tournament Wrestling Across Years"
+format: html
+editor: visual
+---
+
+# Background
+
+A favorite discussion among wrestling fans goes like this:
+
+"Who is the best to do X?"
+
+It could be the best to win 4, the best to never win, the best to never AA, the best Iowa wrestler of all time. You get the point.
+
+Of course these discussions are subjective in nature, but one of the purposes of this website is to take the argument as far as it can go with numbers, then leave it to opinon.
+
+In all of these cases, wrestlers and teams are being compared across different eras, and across different scoring systems. In my opinion, one of the best starting points for comparisons is team points earned. But there are some challenges in doing so for a handful of reasons. The first, and biggest, is that the team scoring system has changed over the years. Additionally, the opportunity for wrestlers to score points (by virtue of bracket systems) and the scoring of individual matches have also changed over the years. Here I explain the approach used on this site to try to put things on as even of a playing field as possible.
+
+## Team Scoring Systems
+
+The NCAA team scoring has changed some over the years. The first tournament in 1928 didn't even keep official team scores. My opinion is that as long as the way matches are scored is somewhat similar, then applying the current team scoring rules to previous tournaments is a good way to compare and put things in the context that current wrestling fans are most accustomed to. The argument I would make is that several things have been true about individual wrestling matches for a very long time: there are incentives from a team scoring perspective to win by a large margin, falls are the ultimate outcome for both a team and individual, match scoring has been reasonably similar for a very long time. That last point is probably the easiest to argue, especially with the recent change to a 3 point takedown. This has definitely led to more major decisions and tech. falls, but I don't think there's a great way to correct for it other than to know that team scores in the 3-point takedown era are slightly inflated, and make your subjective arguments accordingly.
+
+The current scoring system is based on placement, advancement, and bonus points. Placement is valued as:
+
+- 1st = 16 points
+- 2nd = 12 points
+- 3rd = 10 points
+- 4th = 9 points
+- 5th = 7 points
+- 6th = 6 points
+- 7th = 4 points
+- 8th = 3 points
+
+For advancement, 1 point is awarded on the championship side and 0.5 point on the consolation side.
+
+Bonus points are valued as:
+
+- Fall, forfeit, disqualification, injury default = 2 points
+- Tech fall = 1.5 points
+- Major decision = 1 point
+
+These point allocations have varied over the years but my argument would be that those changes didn't affect what actually happened in the wrestling matches. Of course everyone wants to place as high as possible, so advancement and placement points don't influence how wrestlers compete. Falls have been incentivized with bonus team points as long as team scoring has existed. Tech falls weren't added until 1985, and my guess is this had a slight affect in the past because a guy winning by 12 in the 3rd period wouldn't have as much reason to try to win by 15. There's no way to correct for that, but what I think is reasonable is to give guys who won by 15 or more even when there wasn't tech falls the 1.5 points even though it wasn't officially a tech fall.
+
+## Bracketing Systems
+
+A bigger issue in comparing team points across years is that the way consolation brackets operated has changed. Full wrestlebacks did not exist until 1996. From 1986-1995, only wrestlers who lost to a quarterfinalist wrestled in the consolation bracket; from 1972-1985 only wrestlers who lost to a semifinalist wrestled in the consolation bracket. This obviously affects both individual careers and team scores. A great example is Tyler Kasak's 2024 tournament - he lost to Jaden Abas in the first round, who then lost in the 2nd round. Prior to 1996, he would have finished the tournament 0-1, not placed, and scored 0 team points. As it happened, he rattled off 7 backside wins to place 3rd and score 19 team points.
+
+In addition to who got into consolation brackets, placement has changed over the years. It wasn't until 1979 that placement all the way to 8th was implemented. From 1963-1978 brackets placed to 6th. From 1941-1963 placement went to 4th. Prior to that placement only went to 3rd, and in some years they wrestled for true 2nd.
+
+The issue here is that in those older years we just have no idea what would have happened had there been full wrestlebacks. For some comparisons, this won't matter a ton because a lot of the things people are interested in comparing are only going to involve the champ side. The best I can do elsewhere is to indicate where an individual wrestler's tournament was affected because the lost and didn't get to wrestle back. Similarly, I indicate where a team's scoring potential was reduced because they had wrestlers who didn't get to wrestle back.
+
+## Pigtails (BARF!)
+
+Why does the NCAA wrestling tournament have pigtails? Nobody seems to know. Consider this my formal request to change the tournament to a 32-man bracket from this day forth.
+
+The problem with pigtails, in terms of comparisons, is not everybody has the opportunity to wrestle a pigtail match so you have to do some funky things to make it "even". In the past, the pigtail round was considered a Bye for those wrestlers who didn't have a Pigtail, but they only got the advancement point if they won their next round's bout. I don't like any of this and I don't really think there's any good way to correct for it while keeping the pigtail matches in consideration. My solution was to ignore them altogether for the purposes of calculating team points. I think this puts everything on a pretty even playing field, especially for the champ side.

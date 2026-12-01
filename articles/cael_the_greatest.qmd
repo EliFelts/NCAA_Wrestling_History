@@ -1,0 +1,36 @@
+---
+title: "Cael is the GOAT and it isn't close"
+author: "Eli Felts"
+format: html
+editor: visual
+---
+
+Basketball has Jordan vs. Lebron - it's the ultimate dividing line of sports debates. Wrestling has some interesting debates. For U.S. Freestyle, JB vs. John Smith is verrry interesting. Arguing these things are difficult and fun and interesting because sports change, and eras are different. When it comes to NCAA wrestling, there is less debate about who the GOAT is, but once in a while you'll here people try to make a claim for someone besides Cael Sanderson. I always knew this take was wrong. But since pulling together a database of every match that's ever been wrestled at the NCAA tournament, thinking hard about how to compare across different scoring and bracketing systems, and using Wrestle620 to look at the details of the best careers, there's just no argument. Cael is the greatest, and there is a wide chasm between him and everyone else.
+
+## The Stats
+
+Every wrestling fan knows that a wrestler's greatness can't be completely captured by statistics. We'll deal with the eyeball test towards the end of this article, but I would argue that stats can go a long ways in comparing the careers of the greats. On a broad scale, career greatness consists of success, consistency, dominance, and quality of competition. All of those except for quality of competition are at least somewhat captured by team points - more team points across a career comes from consistent success and dominance.
+
+### Team Points
+
+I won't take a deep dive here, but NCAA wrestling team point scoring systems have changed pretty substantially over the years. However, the match scoring and the incentives for dominance have been consistent enough to mean that what happened on the mat wasn't much affected by the changes in team scoring systems. For that reason, I applied the current team scoring allocations (ignoring pigtail bouts) across every match in NCAA history to make career totals comparable (see here if you want the nitty gritty about these methods).
+
+There are now 6 individuals who are four-time NCAA champions (Starocci has 5, of course) and I don't think anybody will be surprised to learn that Cael ranks #1 across all of these in team points scored with 107.5 points. My system used the 4 best years for wrestlers like Starocci who got 5 NCAA tournaments. Even if you included all 5 of Starocci's tournaments, Cael only had 4.5 less total team points. Among the four-timers, Logan Stieber was the only one remotely close to Cael with 103.5.
+
+Historically, not everyone got a chance to wrestle 4 NCAA tournaments because freshman were not allowed to compete. To compare to that era, we can look at team points per tournament. Among wrestlers with more than 1 appearance, Cael ranks 3rd with 26.9 points per tournament, with the legendary Dan Hodge at \# 1 (27.7 per tournament) and Chris Taylor with 27 per tournament in only 2 appearances.
+
+Across 15,055 individual seasons in the history of the NCAA tournament, Cael's performances rank 10,18,19, and 40. He was the top point scorer in the tournament his sophomore and junior years; he was 2nd by a half point behind Stephen Neal his freshmany year, and 2nd by half a point his senior year behind Rob Rohn.
+
+## Bonus Points
+
+The separation in team points is obviously related to bonus points, but people forget how insane Cael's bonus rate was. He was 20-0 across his 4 NCAA tournaments and scored bonus points in 90% of those matches. Only 2 people in the history of the tournament have a higher bonus rate in their career - Marlon Foreman who only had 1 tournament in 1934 where he had 100% bonus, and Earl McCready who competed from 1928-1930 and had a 92% bonus rate. And he wasn't just eeking out majors - he had 7 falls, 5 techs, and 6 majors. In the majors, he won by 14, 13, 12, 11 (x2), and 8. It's hard to factor in the changes in match scoring, but remember that when Cael was wrestling takedowns were worth 2 and near fall were 3. Under the current rule set it's very likely that all but one of those major decisions would've been techs. That would've meant that in 17 of 20 matches at the NCAA tournament he teched or pinned his opponent.
+
+When you sort by bonus percentage of careers with more than 1 appearance, there's almost nobody from the last 40 years who shows up toward the top. I think it's fair to say that the separation between the best guys and the field was wider in the earlier days of NCAA wrestling, and it's just gotten harder to smash everybody.
+
+### Quality of competition
+
+I don't recall hearing much argument that Cael's competition was soft, but it's worth pointing out that not only was it not soft, he was up against some legit *hammers.*
+
+Daniel Cormier was Cael's closest match in the NCAA tourney, and arguably his best win. Of course everyone knows DC now from his success is the UFC but he was legitimately one of the best wrestlers in the world for a pretty long stretch of time. His NCAA wrestling stats don't jump off the page - he won 2 JUCO national titles before transferring to Oklahoma State. That said, by his senior year when he reached the finals against Cael he was far and away the second best guy. He beat Josh Lambrecht 16-4 in the quarterfinals and pinned Andy Hrovat, a future olympian, in the semis. HIs ascension continued after college, and he was eventually a 6-time world and olympic team rep from 2003-2008. He won a bronze medal at the worlds in 2007, and lost in the bronze medal match at the 2004 olympics. Hammer.
+
+Brandon Eggum, who Cael beat in his first NCAA title match, is now the Minnesota head coach and was also a stud.
