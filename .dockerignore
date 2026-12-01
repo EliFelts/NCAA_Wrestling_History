@@ -1,0 +1,13 @@
+# Keep the build context small; the Dockerfile copies only what the app needs.
+.git
+.Rproj.user
+.Rhistory
+.RData
+.DS_Store
+data-raw
+notebooks
+www
+articles/*.html
+articles/*.qmd
+*.Rproj
+quartercentury_comps.R
