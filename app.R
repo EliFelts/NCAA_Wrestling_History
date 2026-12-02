@@ -119,7 +119,7 @@ ui <- page_navbar(
                    alt = "wrestle620", style = "display:block"),
   window_title = site_title,
   navbar_options = navbar_options(bg = brand$ink, theme = "dark"),
-  header = brand_head,
+  header = tagList(brand_head, connection_watch_head()),
   theme = brand_theme,
   nav_panel("Individual Career Data", careers_ui("careers", app_data)),
   nav_panel("Individual Season Data", individual_season_ui("individual", app_data)),
