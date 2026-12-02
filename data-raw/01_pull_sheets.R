@@ -85,6 +85,11 @@ matches_master <- matches_master %>%
   ) %>%
   select(-.round_chr)
 
+# Sheet corrections kept in data-raw/fn_sheet_fixes.R (also applied directly to
+# the committed .rds -- the functions are safe to re-run).
+source("data-raw/fn_sheet_fixes.R")
+matches_master <- fix_tucker_1996_matches(matches_master)
+
 saveRDS(matches_master, "data/matches.rds")
 
 # Wrestlers ---------------------------------------------------------------
@@ -134,5 +139,7 @@ if (nrow(dupes) > 0) {
 wrestlers_master <- wrestlers_master %>%
   arrange(is.na(seed)) %>%
   distinct(across(all_of(wrestler_key)), .keep_all = TRUE)
+
+wrestlers_master <- fix_tucker_1996_wrestlers(wrestlers_master)
 
 saveRDS(wrestlers_master, "data/wrestlers.rds")

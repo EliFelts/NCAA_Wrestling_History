@@ -36,6 +36,15 @@
 ###     2013 the data rarely marks match terminations (1 pt vs a tech fall's
 ###     1.5 from 1997), so most 15+ margins there score as tech falls.
 ###   * 1936 and 1948 have generic "Round n" bouts: placement only.
+###   * Pigtail-round byes (pigtail_bye_credit_years, 1985-2012): in a bracket
+###     with pigtails, every wrestler who skipped the pigtail round is treated
+###     as having a bye and gets the bye rule's advancement (1 champ) if he won
+###     his first-round bout; likewise 0.5 on the consolation side for a
+###     wrestler who skipped the consolation pigtail and won his first
+###     consolation bout. Not in the rules workbook -- inferred from the data
+###     (2026-12-02): it takes 1985-2012 from 17% to 80% exact (97.5% within
+###     a point), and official stops awarding it in 2013. Worth confirming
+###     with someone who knows the history.
 
 library(tidyverse)
 library(conflicted)
@@ -58,6 +67,8 @@ place_word <- c("First", "Second", "Third", "Fourth",
 
 # The workbook's latest rules year; later years reuse it.
 last_rules_year <- max(sv$placement$year)
+
+pigtail_bye_credit_years <- 1985:2012
 rules_year <- function(y) pmin(y, last_rules_year)
 
 # ---- rule lookups -------------------------------------------------------
@@ -155,6 +166,37 @@ match_pts <- m %>%
             byes = sum(is_bye), byes_scored = sum(is_bye & adv > 0),
             .groups = "drop")
 
+# Pigtail-round byes (see header). Per wrestler and bracket: skipped the
+# (champ / consolation) pigtail in a bracket that had one, and won his first
+# bout on that side.
+first_bouts <- m %>%
+  filter(year %in% pigtail_bye_credit_years) %>%
+  select(year, weight_class, rd, result, winner_wrestler_id, loser_wrestler_id) %>%
+  pivot_longer(c(winner_wrestler_id, loser_wrestler_id),
+               names_to = "role", values_to = "wid") %>%
+  filter(!is.na(wid)) %>%
+  group_by(year, weight_class) %>%
+  mutate(has_prelim = any(rd == "Prelim"),
+         has_cprelim = any(rd == "Consolation Prelim")) %>%
+  group_by(year, weight_class, wid) %>%
+  summarize(
+    champ_credit = has_prelim[1] & !any(rd == "Prelim") &
+      any(rd == "Champ. Round 1" & role == "winner_wrestler_id" & !result %in% "Bye"),
+    cons_credit = has_cprelim[1] & !any(rd == "Consolation Prelim") &
+      any(rd == "Cons. Round 1" & role == "winner_wrestler_id" & !result %in% "Bye"),
+    .groups = "drop"
+  )
+
+pigtail_bye_pts <- first_bouts %>%
+  mutate(ry = rules_year(year)) %>%
+  left_join(bye_rule, by = "ry") %>%
+  left_join(app$wrestlers_master %>% distinct(year, weight_class, wid = wrestler_id, team),
+            by = c("year", "weight_class", "wid")) %>%
+  group_by(year, team) %>%
+  summarize(rules_pigtail_bye = sum(champ_credit * coalesce(bye_val_champ, 0) +
+                                    cons_credit * coalesce(bye_val_consolation, 0)),
+            .groups = "drop")
+
 place_tot <- app$wrestlers_master %>%
   mutate(ry = rules_year(year), placement = as.character(placement)) %>%
   left_join(placement_pts, by = c("ry", "placement")) %>%
@@ -175,11 +217,13 @@ recon <- app$team_results_annual %>%
 team_years <- recon %>%
   left_join(place_tot, by = c("year", "team")) %>%
   left_join(match_pts, by = c("year", "team")) %>%
+  left_join(pigtail_bye_pts, by = c("year", "team")) %>%
   mutate(
-    across(c(rules_place, rules_adv, rules_bonus, byes, byes_scored,
-             placers, qualifiers), ~ coalesce(.x, 0)),
+    across(c(rules_place, rules_adv, rules_bonus, rules_pigtail_bye, byes,
+             byes_scored, placers, qualifiers), ~ coalesce(.x, 0)),
     deductions = coalesce(deduction_pts, 0),
-    rules_total = rules_place + rules_adv + rules_bonus + deductions,
+    rules_total = rules_place + rules_adv + rules_bonus + rules_pigtail_bye +
+      deductions,
     gap = round(official_score - rules_total, 2),
     gap_current_rules = round(official_score - recon_current_rules - deductions, 2),
     status = case_when(
@@ -190,7 +234,8 @@ team_years <- recon %>%
     )
   ) %>%
   select(year, team, official_place, official_score, rules_total, gap, status,
-         rules_place, rules_adv, rules_bonus, deductions, byes, byes_scored,
+         rules_place, rules_adv, rules_bonus, rules_pigtail_bye, deductions,
+         byes, byes_scored,
          qualifiers, placers, recon_current_rules, gap_current_rules,
          official_source) %>%
   arrange(desc(abs(gap)), year, team)
