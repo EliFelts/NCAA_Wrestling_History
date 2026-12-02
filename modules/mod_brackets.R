@@ -53,30 +53,82 @@ brackets_ui <- function(id, data) {
         "Count prelim (pigtail) points in the Pts columns", value = TRUE
       )
     ),
-    layout_columns(
-      col_widths = c(12, 6, 6),
-      card(
-        card_header(
-          "Bracket Rankings",
-          info_icon(
-            tags$p(tags$b("Returning"), " columns = what the field had banked ",
-                   "entering that year (anticipation). ",
-                   tags$b("Career"), " columns = how the field turned out ",
-                   "over full careers (hindsight).")
+    # Two tabs: the tables (pick a bracket in the rankings) and the drawn
+    # bracket for that pick. Fixed row heights; the panel scrolls if needed.
+    navset_underline(
+      id = ns("view_tab"),
+      nav_panel(
+        "Rankings & Details",
+        layout_columns(
+          col_widths = c(12, 6, 6),
+          row_heights = c("440px", "520px"),
+          fill = FALSE,
+          class = "mt-3",
+          card(
+            card_header(
+              "Bracket Rankings",
+              info_icon(
+                tags$p(tags$b("Returning"), " columns = what the field had banked ",
+                       "entering that year (anticipation). ",
+                       tags$b("Career"), " columns = how the field turned out ",
+                       "over full careers (hindsight).")
+              )
+            ),
+            DTOutput(ns("brackets_table")),
+            full_screen = TRUE
+          ),
+          card(
+            card_header("Field for Selected Bracket"),
+            DTOutput(ns("field_table")),
+            full_screen = TRUE
+          ),
+          card(
+            card_header("Matches for Selected Bracket"),
+            match_table_ui(ns("matches")),
+            full_screen = TRUE
           )
-        ),
-        DTOutput(ns("brackets_table")),
-        full_screen = TRUE
+        )
       ),
-      card(
-        card_header("Field for Selected Bracket"),
-        DTOutput(ns("field_table")),
-        full_screen = TRUE
-      ),
-      card(
-        card_header("Matches for Selected Bracket"),
-        match_table_ui(ns("matches")),
-        full_screen = TRUE
+      nav_panel(
+        "Bracket",
+        card(
+          class = "mt-3",
+          fill = FALSE,
+          card_header(
+            class = "d-flex justify-content-between align-items-center bk-header",
+            # radioGroupButtons carries a form-group bottom margin; drop it here
+            # so the toggle and the Full screen button line up.
+            tags$style(".bk-header .form-group { margin-bottom: 0; }"),
+            textOutput(ns("bracket_title"), inline = TRUE),
+            div(
+              class = "d-flex align-items-center gap-2",
+              radioGroupButtons(
+                ns("bracket_view"), NULL,
+                choices = c("Championship" = "champ", "Consolation" = "cons"),
+                selected = "champ", size = "sm"
+              ),
+              # bslib's own expand control sits in the card's bottom-right
+              # corner -- off screen for a tall bracket. This clicks it.
+              tags$button(
+                type = "button", class = "btn btn-sm btn-outline-secondary",
+                title = "Full screen",
+                onclick = paste0(
+                  "var b=this.closest('.card').querySelector('.bslib-full-screen-enter');",
+                  "if(b)b.click();"
+                ),
+                bsicons::bs_icon("arrows-fullscreen"), " Full screen"
+              )
+            )
+          ),
+          card_body(
+            fill = FALSE,
+            helpText("Pick a bracket on the Rankings & Details tab. Click a",
+                     "round name to center it; click a wrestler to see their",
+                     "matches."),
+            uiOutput(ns("bracket"))
+          ),
+          full_screen = TRUE
+        )
       )
     )
   )
@@ -141,10 +193,11 @@ brackets_server <- function(id, data) {
           Era = era
         )
 
+      # Top-ranked bracket starts selected so the drawn bracket isn't empty.
       dt(
         dat,
         filter = "top",
-        selection = "single",
+        selection = list(mode = "single", selected = 1),
         caption = scoring_caption(),
         options = list(pageLength = 25)
       )
@@ -192,6 +245,111 @@ brackets_server <- function(id, data) {
         )
       )
     })
+
+    # ---- drawn bracket -------------------------------------------------
+    output$bracket_title <- renderText({
+      dat <- selected_bracket()
+      if (nrow(dat) == 0) return("Bracket")
+      sprintf("%d — %s lbs", dat$year, dat$weight_class)
+    })
+
+    output$bracket <- renderUI({
+      dat <- selected_bracket()
+      if (nrow(dat) == 0) {
+        return(helpText("Select a bracket in the rankings table above."))
+      }
+      if (identical(input$bracket_view, "cons")) {
+        return(helpText("Consolation bracket view is coming soon."))
+      }
+      m <- data$matches_master %>%
+        filter(year == dat$year, weight_class == dat$weight_class)
+      seeds <- data$wrestlers_master %>%
+        filter(year == dat$year, weight_class == dat$weight_class) %>%
+        select(wrestler_id, seed)
+      out <- bracket_html(m, seeds, click_input = session$ns("bracket_wrestler"))
+      if (is.null(out)) {
+        helpText("This bracket's format can't be drawn yet -- see its matches below.")
+      } else {
+        out
+      }
+    })
+
+    # Clicking a name in the drawn bracket opens a pop-up with that wrestler's
+    # matches in this tournament (a plain table: a handful of rows, and DT's
+    # fill-container sizing doesn't suit a modal).
+    observeEvent(input$bracket_wrestler, {
+      dat <- selected_bracket()
+      req(nrow(dat) > 0)
+      id <- input$bracket_wrestler
+      w <- data$wrestlers_master %>%
+        filter(wrestler_id == id, year == dat$year, weight_class == dat$weight_class)
+      title <- sprintf(
+        "%s (%s) — %d, %s lbs%s",
+        w$first_last[1], w$team[1], dat$year, dat$weight_class,
+        if (!is.na(w$placement[1])) paste0(" · ", w$placement[1]) else ""
+      )
+      showModal(modalDialog(
+        title = title, size = "l", easyClose = TRUE, footer = modalButton("Close"),
+        uiOutput(session$ns("wrestler_summary")),
+        tableOutput(session$ns("wrestler_matches"))
+      ))
+    })
+
+    # Summary line over the pop-up's match table: record and team points.
+    # The record counts real matches only -- the sheet's win totals include
+    # byes, so a bye is listed separately rather than as a win. Team points
+    # follow the sidebar's "count prelim points" box, like the rest of the tab.
+    output$wrestler_summary <- renderUI({
+      dat <- selected_bracket()
+      id <- input$bracket_wrestler
+      req(nrow(dat) > 0, id)
+      ms <- data$matches_master %>%
+        filter(year == dat$year, weight_class == dat$weight_class,
+               winner_wrestler_id == id | loser_wrestler_id == id)
+      is_bye <- ms$result %in% "Bye"
+      wins <- sum(ms$winner_wrestler_id == id & !is_bye, na.rm = TRUE)
+      losses <- sum(ms$loser_wrestler_id == id & !is_bye, na.rm = TRUE)
+      byes <- sum(is_bye)
+      f <- bracket_field() %>%
+        filter(wrestler_id == id, year == dat$year, weight_class == dat$weight_class)
+      pts <- if (isTRUE(input$count_prelims)) f$season_points_wp[1] else f$season_points[1]
+      stat <- function(label, value) {
+        div(class = "me-4",
+            div(class = "text-muted small", label),
+            div(class = "fs-5 fw-semibold", value))
+      }
+      div(
+        class = "d-flex mb-3",
+        stat("Record", paste0(
+          wins, "-", losses,
+          if (byes > 0) sprintf(" (+%d bye%s)", byes, if (byes > 1) "s" else "")
+        )),
+        stat(
+          if (isTRUE(input$count_prelims)) "Team pts (incl. prelims)" else "Team pts",
+          if (is.na(pts)) "—" else format(pts, nsmall = if (pts %% 1) 1 else 0)
+        )
+      )
+    })
+
+    output$wrestler_matches <- renderTable({
+      dat <- selected_bracket()
+      id <- input$bracket_wrestler
+      req(nrow(dat) > 0, id)
+      data$matches_master %>%
+        filter(year == dat$year, weight_class == dat$weight_class,
+               winner_wrestler_id == id | loser_wrestler_id == id) %>%
+        arrange(round) %>%
+        mutate(
+          won = winner_wrestler_id == id,
+          Opponent = if_else(won, str_c(loser_firstlast, " (", loser_team, ")"),
+                                  str_c(winner_firstlast, " (", winner_team, ")")),
+          Opponent = coalesce(Opponent, "Bye"),
+          `W/L` = if_else(won, "W", "L"),
+          Result = bracket_result_label(result, winner_match_points,
+                                        loser_match_points, termination_time, ot)
+        ) %>%
+        transmute(Round = as.character(round), `W/L`, Opponent, Result)
+    }, striped = TRUE, width = "100%")
 
     bracket_matches_reactive <- reactive({
       dat <- selected_bracket()
