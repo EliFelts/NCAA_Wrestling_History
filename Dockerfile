@@ -13,7 +13,7 @@
 # R version matches renv.lock.
 FROM rocker/r-ver:4.5.0
 
-# System libraries for packages in renv.lock (most come in via tidyverse).
+# System libraries for packages in renv.lock.
 # curl (the CLI) is renv's downloader; without it renv falls back to R's
 # internal one, which doesn't retry and has truncated package tarballs.
 RUN apt-get update && apt-get install -y --no-install-recommends \

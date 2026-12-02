@@ -4,7 +4,7 @@
 ### Each tab lives in modules/mod_<tab>.R and is handed the prepared data.
 ###
 ### Data prep (run from the project root when data/ is stale):
-###   Rscript data-raw/01_pull_sheets.R     Google Sheets -> data/{matches,seeds,wrestlers}.rdswhat'
+###   Rscript data-raw/01_pull_sheets.R     Google Sheets -> data/{matches,seeds,wrestlers}.rds
 ###   Rscript data-raw/02_prep_app_data.R   data/*.rds     -> data/app_tables.rds
 
 library(shiny)
@@ -12,9 +12,13 @@ library(bslib)
 library(shinyWidgets)
 library(DT)
 library(plotly)
-library(tidyverse)
+# Only the tidyverse pieces the app uses (not library(tidyverse), which pulls
+# ~40 more packages into the deploy image). The data-raw/ scripts still load
+# the full tidyverse; that's fine, they don't ship.
+library(dplyr)
+library(tidyr)
+library(stringr)
 library(hms)
-library(forcats)
 library(conflicted)
 library(bsicons)
 library(fontawesome)

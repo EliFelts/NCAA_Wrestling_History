@@ -55,9 +55,9 @@ the app loads:
 ```r
 renv::snapshot(
   lockfile = "renv.lock", prompt = FALSE, force = TRUE,
-  packages = c("shiny", "bslib", "shinyWidgets", "DT", "plotly", "tidyverse",
-               "hms", "forcats", "conflicted", "bsicons", "fontawesome", "gt",
-               "htmltools", "stringr", "dplyr", "tidyr")
+  packages = c("shiny", "bslib", "shinyWidgets", "DT", "plotly", "dplyr", "tidyr",
+               "stringr", "hms", "conflicted", "bsicons", "fontawesome", "gt",
+               "htmltools")
 )
 ```
 
