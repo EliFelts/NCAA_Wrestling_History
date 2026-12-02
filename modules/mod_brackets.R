@@ -319,8 +319,16 @@ brackets_server <- function(id, data) {
             div(class = "text-muted small", label),
             div(class = "fs-5 fw-semibold", value))
       }
+      # Seed: "Unseeded" only if others in this bracket were seeded; brackets
+      # from before seeding show a dash.
+      bracket_seeded <- bracket_field() %>%
+        filter(year == dat$year, weight_class == dat$weight_class, !is.na(seed)) %>%
+        nrow() > 0
+      seed_txt <- if (!is.na(f$seed[1])) as.character(f$seed[1])
+                  else if (bracket_seeded) "Unseeded" else "—"
       div(
         class = "d-flex mb-3",
+        stat("Seed", seed_txt),
         stat("Record", paste0(
           wins, "-", losses,
           if (byes > 0) sprintf(" (+%d bye%s)", byes, if (byes > 1) "s" else "")

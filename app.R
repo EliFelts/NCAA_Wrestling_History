@@ -107,6 +107,10 @@ brand_theme <- bs_theme(
     h1, h2, h3, h4, h5, h6 { font-weight: 400; letter-spacing: -0.01em; }
     .card-header { font-weight: 600; }
     .navbar .nav-link { font-weight: 500; }
+    /* Pop-ups above full-screen cards: bslib puts an expanded card at
+       z-index 1070 (overlay 1069), over Bootstrap's modal (1055/1050). */
+    .modal { z-index: 1080; }
+    .modal-backdrop { z-index: 1075; }
   ")
 
 ui <- page_navbar(
