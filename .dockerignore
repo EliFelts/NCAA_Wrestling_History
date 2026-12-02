@@ -11,3 +11,7 @@ articles/*.html
 articles/*.qmd
 *.Rproj
 quartercentury_comps.R
+.env
+docker-compose.yml
+deploy.sh
+DEPLOY.md

@@ -1,0 +1,27 @@
+# Production stack for wrestle620.com: the Shiny app plus a Cloudflare Tunnel
+# connector. The tunnel dials out to Cloudflare, so the app publishes no
+# ports and the server firewall stays closed except for SSH.
+#
+# On the server (/opt/wrestle620):
+#   .env must hold TUNNEL_TOKEN=<token from the Cloudflare Zero Trust dashboard>
+#   docker compose up -d --build     # build image + start/refresh both
+#   docker compose logs -f app       # app logs
+#
+# In the Cloudflare tunnel's Public Hostname settings the service is
+# http://app:3838 -- "app" is the service name below, reachable on the
+# compose network.
+
+services:
+  app:
+    build: .
+    image: ncaa-wrestling
+    restart: unless-stopped
+
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
+    restart: unless-stopped
+    depends_on:
+      - app
