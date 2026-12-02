@@ -56,15 +56,10 @@ methodology_body <- function(path = "articles/methodology.md") {
 }
 
 methodology_ui <- function(id, data) {
-  # Headings black + bold here only; the cerulean theme colors them blue
-  # app-wide.
+  # Headings take the app theme (ink, Archivo Black).
   div(
     class = "p-3 scoring-notes",
     style = "max-width: 900px; margin: 0 auto;",
-    tags$style(HTML(
-      ".scoring-notes h1, .scoring-notes h2, .scoring-notes h3,
-       .scoring-notes h4 { color: #000; font-weight: 700; }"
-    )),
     card(
       card_body(methodology_body())
     )

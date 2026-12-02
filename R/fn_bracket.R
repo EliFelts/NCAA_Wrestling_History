@@ -349,8 +349,8 @@ bracket_html <- function(m, seeds, click_input = NULL, side = c("champ", "cons")
 
   # Outline the active round's matches (one rule per column).
   active_css <- paste(sprintf(paste(
-    ".bk-wrap[data-active='%1$d'] .bk-match[data-col='%1$d'] .bk-box{stroke:#2b6cb0;stroke-width:1.6}",
-    ".bk-wrap[data-active='%1$d'] .bk-match[data-col='%1$d'] .bk-champ{fill:#2b6cb0}"
+    ".bk-wrap[data-active='%1$d'] .bk-match[data-col='%1$d'] .bk-box{stroke:#1F5FBF;stroke-width:1.6}",
+    ".bk-wrap[data-active='%1$d'] .bk-match[data-col='%1$d'] .bk-champ{fill:#1F5FBF}"
   ), seq_len(champ_col)), collapse = "\n")
 
   svg <- tags$svg(
@@ -364,7 +364,7 @@ bracket_html <- function(m, seeds, click_input = NULL, side = c("champ", "cons")
     tags$style(HTML(paste0("
       .bk-wrap { overflow: auto; max-height: 75vh; position: relative;
                  padding-bottom: 6px;
-                 font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+                 font-family: inherit; }
       .card[data-full-screen='true'] .bk-wrap { max-height: calc(100vh - 170px); }
       .bk-rounds { position: sticky; top: 0; z-index: 2; height: 30px;
                    background: #fff; }
@@ -374,23 +374,23 @@ bracket_html <- function(m, seeds, click_input = NULL, side = c("champ", "cons")
                   letter-spacing: .04em; color: #333; background: none;
                   border: 1px solid transparent; border-radius: 4px; cursor: pointer; }
       .bk-round:hover { border-color: #c9ced6; }
-      .bk-round.active { color: #fff; background: #2b6cb0; border-color: #2b6cb0; }
+      .bk-round.active { color: #fff; background: #1F5FBF; border-color: #1F5FBF; }
       .bk-box  { fill: #fff; stroke: #c9ced6; transition: stroke .15s; }
       .bk-div  { stroke: #e3e6ea; }
       .bk-conn { fill: none; stroke: #9aa3ae; stroke-width: 1.2; }
       .bk-seed { font-size: 10px; fill: #8a94a0; }
       .bk-name { font-size: 11.5px; fill: #5b6470; }
-      .bk-won  { fill: #111; font-weight: 600; }
+      .bk-won  { fill: #15171C; font-weight: 600; }
       .bk-bye  { fill: #aab1ba; font-style: italic; }
       .bk-team { font-size: 10px; fill: #8a94a0; font-weight: 400; }
-      .bk-res  { font-size: 10px; fill: #2b6cb0; }
+      .bk-res  { font-size: 10px; fill: #1F5FBF; }
       .bk-drop { font-size: 9.5px; font-weight: 600; fill: #a0522d; }
       .bk-cap  { font-size: 10px; font-weight: 700; fill: #555;
                  text-transform: uppercase; letter-spacing: .04em; }
       .bk-champ { font-size: 13px; }
       .bk-click { cursor: pointer; }
-      .bk-click:hover { fill: #2b6cb0; text-decoration: underline; }
-      .bk-match:hover .bk-box { stroke: #2b6cb0; }
+      .bk-click:hover { fill: #1F5FBF; text-decoration: underline; }
+      .bk-match:hover .bk-box { stroke: #1F5FBF; }
     ", active_css))),
     header,
     svg

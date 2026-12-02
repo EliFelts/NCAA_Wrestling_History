@@ -75,20 +75,53 @@ brand_head <- tags$head(
   tags$meta(name = "twitter:image", content = paste0(site_url, "/brand/social-share.png"))
 )
 
+# Brand theme, from the wordmark board: accent #1F5FBF, ink #15171C, paper
+# #F7F5F0; Inter for UI and body, Archivo Black for headings. Fonts are
+# self-hosted in www/brand/fonts (SIL OFL) -- no runtime call to Google.
+# Font URLs are root-relative: bslib serves each @font-face from its own
+# folder (e.g. /Inter-0.4.10/font.css), so a plain relative path 404s.
+brand <- list(accent = "#1F5FBF", ink = "#15171C", paper = "#F7F5F0")
+
+brand_theme <- bs_theme(
+  version = 5,
+  bg = brand$paper,
+  fg = brand$ink,
+  primary = brand$accent,
+  base_font = font_face(
+    family = "Inter", weight = "100 900", style = "normal", display = "swap",
+    src = "url('/brand/fonts/inter-latin-wght.woff2') format('woff2')"
+  ),
+  heading_font = font_face(
+    family = "Archivo Black", weight = 400, style = "normal", display = "swap",
+    src = "url('/brand/fonts/archivo-black-latin-400.woff2') format('woff2')"
+  ),
+  font_scale = 0.95,
+  # Cards and tables on white so they lift off the paper background.
+  "card-bg" = "#FFFFFF",
+  "card-cap-bg" = "#FFFFFF",
+  "border-color" = "#E4E0D8",
+  "link-color" = brand$accent
+) |>
+  bs_add_rules("
+    /* Archivo Black has a single heavy weight; don't let bold synthesize. */
+    h1, h2, h3, h4, h5, h6 { font-weight: 400; letter-spacing: -0.01em; }
+    .card-header { font-weight: 600; }
+    .navbar .nav-link { font-weight: 500; }
+  ")
+
 ui <- page_navbar(
-  # Dark (ink) navbar so the wordmark's blue ring reads; cerulean's default
-  # navbar is a bright blue.
+  # Dark (ink) navbar so the wordmark's blue ring reads.
   title = tags$img(src = "brand/wordmark-dark.png", height = "34",
                    alt = "wrestle620", style = "display:block"),
   window_title = site_title,
-  navbar_options = navbar_options(bg = "#15171C", theme = "dark"),
+  navbar_options = navbar_options(bg = brand$ink, theme = "dark"),
   header = brand_head,
-  theme = bs_theme(preset = "cerulean"),
+  theme = brand_theme,
   nav_panel("Individual Career Data", careers_ui("careers", app_data)),
   nav_panel("Individual Season Data", individual_season_ui("individual", app_data)),
   nav_panel("Team Scores by Season", team_season_ui("team", app_data)),
   nav_panel("Team History", team_history_ui("team_history", app_data)),
-  # nav_panel("Individual Brackets", brackets_ui("brackets", app_data)),
+  nav_panel("Individual Brackets", brackets_ui("brackets", app_data)),
   # nav_panel("Seed Performance", seed_performance_ui("seeds", app_data)),
   nav_panel("Year Rundown", year_rundown_ui("year_rundown", app_data)),
   # nav_panel("Match Finder", match_browser_ui("matches_browse", app_data)),
@@ -101,7 +134,7 @@ server <- function(input, output, session) {
   careers_server("careers", app_data)
   team_season_server("team", app_data)
   team_history_server("team_history", app_data)
-  # brackets_server("brackets", app_data)
+  brackets_server("brackets", app_data)
   # seed_performance_server("seeds", app_data)
   year_rundown_server("year_rundown", app_data)
   # match_browser_server("matches_browse", app_data)
