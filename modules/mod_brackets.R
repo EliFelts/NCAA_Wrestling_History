@@ -124,7 +124,8 @@ brackets_ui <- function(id, data) {
             fill = FALSE,
             helpText("Pick a bracket on the Rankings & Details tab. Click a",
                      "round name to center it; click a wrestler to see their",
-                     "matches."),
+                     "matches. On the consolation side, tags like \"QF \u203a\"",
+                     "mark the championship round a wrestler dropped in from."),
             uiOutput(ns("bracket"))
           ),
           full_screen = TRUE
@@ -258,17 +259,17 @@ brackets_server <- function(id, data) {
       if (nrow(dat) == 0) {
         return(helpText("Select a bracket in the rankings table above."))
       }
-      if (identical(input$bracket_view, "cons")) {
-        return(helpText("Consolation bracket view is coming soon."))
-      }
       m <- data$matches_master %>%
         filter(year == dat$year, weight_class == dat$weight_class)
       seeds <- data$wrestlers_master %>%
         filter(year == dat$year, weight_class == dat$weight_class) %>%
         select(wrestler_id, seed)
-      out <- bracket_html(m, seeds, click_input = session$ns("bracket_wrestler"))
+      side <- if (identical(input$bracket_view, "cons")) "cons" else "champ"
+      out <- bracket_html(m, seeds, click_input = session$ns("bracket_wrestler"),
+                          side = side)
       if (is.null(out)) {
-        helpText("This bracket's format can't be drawn yet -- see its matches below.")
+        helpText("This bracket's format can't be drawn -- see its matches on",
+                 "the Rankings & Details tab.")
       } else {
         out
       }

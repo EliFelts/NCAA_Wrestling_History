@@ -52,8 +52,37 @@ for (f in c(
   "modules/mod_methodology.R"
 )) source(f)
 
+# Brand files live in www/brand/ (built by data-raw/brand/make_brand_assets.R).
+# The share-card tags need absolute URLs, so they point at the live site.
+site_url <- "https://wrestle620.com"
+site_title <- "wrestle620 — NCAA Wrestling Championship History"
+site_desc <- "The complete history of the Division I national wrestling championships: every match since 1928."
+
+brand_head <- tags$head(
+  tags$link(rel = "icon", type = "image/svg+xml", href = "brand/favicon.svg"),
+  tags$link(rel = "icon", type = "image/png", sizes = "32x32", href = "brand/favicon-32.png"),
+  tags$link(rel = "icon", type = "image/png", sizes = "16x16", href = "brand/favicon-16.png"),
+  tags$link(rel = "apple-touch-icon", sizes = "180x180", href = "brand/apple-touch-icon.png"),
+  tags$meta(name = "description", content = site_desc),
+  tags$meta(property = "og:type", content = "website"),
+  tags$meta(property = "og:url", content = paste0(site_url, "/")),
+  tags$meta(property = "og:title", content = site_title),
+  tags$meta(property = "og:description", content = site_desc),
+  tags$meta(property = "og:image", content = paste0(site_url, "/brand/social-share.png")),
+  tags$meta(property = "og:image:width", content = "1200"),
+  tags$meta(property = "og:image:height", content = "630"),
+  tags$meta(name = "twitter:card", content = "summary_large_image"),
+  tags$meta(name = "twitter:image", content = paste0(site_url, "/brand/social-share.png"))
+)
+
 ui <- page_navbar(
-  title = "NCAA Wrestling Tournament Results",
+  # Dark (ink) navbar so the wordmark's blue ring reads; cerulean's default
+  # navbar is a bright blue.
+  title = tags$img(src = "brand/wordmark-dark.png", height = "34",
+                   alt = "wrestle620", style = "display:block"),
+  window_title = site_title,
+  navbar_options = navbar_options(bg = "#15171C", theme = "dark"),
+  header = brand_head,
   theme = bs_theme(preset = "cerulean"),
   nav_panel("Individual Career Data", careers_ui("careers", app_data)),
   nav_panel("Individual Season Data", individual_season_ui("individual", app_data)),

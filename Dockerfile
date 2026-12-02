@@ -6,7 +6,7 @@
 #   -> http://localhost:3838
 #
 # The image holds only what the app needs at runtime: app.R, R/, modules/,
-# articles/methodology.md and data/app_tables.rds. The data-raw/ pipeline is
+# articles/methodology.md, data/app_tables.rds and www/brand/. The data-raw/ pipeline is
 # not run here -- rebuild data/app_tables.rds locally, commit it, then
 # rebuild the image.
 
@@ -48,6 +48,8 @@ COPY R/ R/
 COPY modules/ modules/
 COPY articles/methodology.md articles/methodology.md
 COPY data/app_tables.rds data/app_tables.rds
+# Static brand files (favicon, wordmark, share image) served at /brand/.
+COPY www/brand/ www/brand/
 
 # Run as a non-root user.
 RUN useradd --create-home shiny && chown -R shiny:shiny /app

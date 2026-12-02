@@ -1,11 +1,17 @@
 ### Draw a championship bracket (plus placement bouts) as SVG from match data.
 ###
-### bracket_html(m, seeds, click_input = NULL) -> htmltools div, or NULL when
-###   the bracket can't be drawn (no single final / non-bracket format).
+### bracket_html(m, seeds, click_input = NULL, side = "champ") -> htmltools div,
+###   or NULL when that side can't be drawn (no single final / 3rd-place bout,
+###   or a non-bracket format).
 ###   m      : matches_master rows for ONE year + weight class
 ###   seeds  : data frame with wrestler_id, seed (same year + weight)
 ###   click_input : Shiny input id (already namespaced); clicking a wrestler's
 ###                 name sets it to their wrestler_id. NULL = names not clickable.
+###   side   : "champ" -- championship tree to the final, with 3rd/5th/7th
+###            (and 1928-40 2nd) place bouts under it;
+###            "cons"  -- consolation tree to the 3rd-place bout, with 5th/7th
+###            (and 2nd) under it. Wrestlers dropping in from the championship
+###            side get a tag ("QF ›") naming the round they lost in.
 ###
 ### Layout comes straight from the data: within a round, bout numbers run in
 ### printed-bracket order (checked across all 909 year/weights: 874 line up,
@@ -13,13 +19,14 @@
 ### Each match's two slots are fed by the earlier championship-side matches its
 ### wrestlers won; recursing from the final gives the tree. Byes are recorded
 ### as matches against "Bye", so they fill their slots like any other match.
-### Placement bouts (3rd/5th/7th, and 1928-40 2nd-place) are drawn as labeled
-### boxes under the final.
+### The consolation side is the same tree rooted at the 3rd-place bout: one
+### function covers every era's wrestleback (1941-71 CR4 -> 3rd, 1972-85 from
+### CR3, 1986-95 from CR2, 1996+ from CR1). 1928-40 is mostly a lone 3rd-place
+### bout; its Bergman 2nd-place mini-bracket isn't drawn as a tree.
 ###
 ### Round names in the header bar are buttons: clicking one smooth-scrolls
 ### that column to the center and outlines its matches. Client-side only.
 ###
-### Not yet: consolation side (era-specific).
 
 library(dplyr)
 library(htmltools)
@@ -28,8 +35,18 @@ bracket_champ_rounds <- c(
   "Prelim", "Champ. Round 1", "Champ. Round 2",
   "Quarterfinal", "Semifinal", "1st Place Match"
 )
+bracket_cons_rounds <- c(
+  "Consolation Prelim", "Cons. Round 1", "Cons. Round 2", "Cons. Round 3",
+  "Cons. 3rd Quarterfinal", "Cons. Round 4", "Cons. Round 5",
+  "Cons. 3rd Semifinal", "Cons. Semi", "3rd Place Match"
+)
 bracket_place_rounds <- c(
   "2nd Place Match", "3rd Place Match", "5th Place Match", "7th Place Match"
+)
+# Short names for drop-in tags: the championship round a wrestler lost in.
+bracket_round_abbr <- c(
+  "Prelim" = "Pre", "Champ. Round 1" = "R1", "Champ. Round 2" = "R2",
+  "Quarterfinal" = "QF", "Semifinal" = "SF", "1st Place Match" = "F"
 )
 
 # Compact result label for the winner's line: "Dec 8-4", "MD 12-3", "F 2:15".
@@ -58,20 +75,27 @@ bracket_split_name <- function(x) {
   list(name = name, team = team)
 }
 
-# Championship tree: one row per match with its y (in slot units) and a
-# `side` table giving who sits on the top/bottom line and each line's feeder.
-bracket_layout <- function(m) {
+# Bracket tree for one side: one row per match with its y (in slot units) and
+# a `side` table giving who sits on the top/bottom line and each line's feeder
+# (NA = entered here: a first-round slot, or a drop-in on the consolation side).
+#   rounds   : this side's rounds, in order
+#   root     : the round at the end of the tree (final / 3rd-place bout)
+#   drop_bout: named vector wrestler_id -> bout of their championship loss;
+#              orders two drop-ins the way the printed bracket does. NULL on
+#              the championship side, where entrants order by seed instead.
+bracket_layout <- function(m, rounds = bracket_champ_rounds,
+                           root = "1st Place Match", drop_bout = NULL) {
   m <- m %>%
-    filter(round %in% bracket_champ_rounds, !is.na(bout)) %>%
+    filter(round %in% rounds, !is.na(bout)) %>%
     mutate(round = as.character(round),
-           r = match(round, bracket_champ_rounds)) %>%
+           r = match(round, rounds)) %>%
     arrange(r, bout) %>%
     mutate(mid = row_number())
 
-  final <- m %>% filter(round == "1st Place Match")
+  final <- m %>% filter(round == root)
   if (nrow(final) != 1) return(NULL)
 
-  # Earlier championship match a wrestler won on the way to this one.
+  # Earlier match on this side a wrestler won on the way to this one.
   feeder_of <- function(id, r_now) {
     if (is.na(id)) return(NA_integer_)
     f <- m %>% filter(winner_wrestler_id == id, r < r_now) %>% arrange(desc(r))
@@ -90,12 +114,19 @@ bracket_layout <- function(m) {
       seed = c(row$winner_seed, row$loser_seed)
     )
     side$fd <- vapply(side$id, feeder_of, integer(1), r_now = row$r)
-    # Both fed in: printed order = feeders' bout order. Otherwise (round 1,
-    # or a pigtail winner meeting a seed): better seed on top, then winner.
-    o <- if (all(!is.na(side$fd))) {
+    # Both fed in: printed order = feeders' bout order. Championship entrants
+    # (round 1, or a pigtail winner meeting a seed): better seed on top, then
+    # winner. Consolation: a drop-in goes on top of a fed-in wrestler; two
+    # drop-ins order by the bouts they lost.
+    fed <- !is.na(side$fd)
+    o <- if (all(fed)) {
       order(m$bout[match(side$fd, m$mid)])
-    } else {
+    } else if (is.null(drop_bout)) {
       order(coalesce(side$seed, 99), c(0, 1))
+    } else if (any(fed)) {
+      order(fed)
+    } else {
+      order(coalesce(unname(drop_bout[side$id]), Inf), c(0, 1))
     }
     side <- side[o, ]
     ys <- vapply(side$fd, function(f) {
@@ -112,8 +143,9 @@ bracket_layout <- function(m) {
   keep
 }
 
-bracket_html <- function(m, seeds, click_input = NULL,
+bracket_html <- function(m, seeds, click_input = NULL, side = c("champ", "cons"),
                          box_w = 262, line_h = 17, slot_h = 24, col_gap = 34) {
+  side <- match.arg(side)
   seed_of <- function(id) seeds$seed[match(id, seeds$wrestler_id)]
   m <- m %>% mutate(
     winner_seed = seed_of(winner_wrestler_id),
@@ -122,11 +154,35 @@ bracket_html <- function(m, seeds, click_input = NULL,
                                  loser_match_points, termination_time, ot)
   )
 
-  lay <- tryCatch(bracket_layout(m), error = function(e) NULL)
+  # Where each wrestler lost on the championship side: drop-in tags and the
+  # order two drop-ins sit in on the consolation side.
+  champ_loss <- m %>%
+    filter(round %in% bracket_champ_rounds, !is.na(loser_wrestler_id)) %>%
+    mutate(r = match(as.character(round), bracket_champ_rounds)) %>%
+    arrange(desc(r)) %>%
+    distinct(loser_wrestler_id, .keep_all = TRUE)
+  drop_bout <- setNames(champ_loss$bout, champ_loss$loser_wrestler_id)
+  drop_tag <- setNames(bracket_round_abbr[as.character(champ_loss$round)],
+                       champ_loss$loser_wrestler_id)
+
+  cfg <- if (side == "champ") {
+    list(rounds = bracket_champ_rounds, root = "1st Place Match",
+         place = bracket_place_rounds, drop = NULL, left = 8,
+         end_label = "Champion")
+  } else {
+    list(rounds = bracket_cons_rounds, root = "3rd Place Match",
+         place = setdiff(bracket_place_rounds, "3rd Place Match"),
+         drop = drop_bout, left = 8 + 30, end_label = "3rd Place")
+  }
+
+  lay <- tryCatch(
+    bracket_layout(m, cfg$rounds, cfg$root, cfg$drop),
+    error = function(e) NULL
+  )
   if (is.null(lay) || !nrow(lay)) return(NULL)
 
   cols <- sort(unique(lay$r))
-  col_x <- function(r) (match(r, cols) - 1) * (box_w + col_gap) + 8
+  col_x <- function(r) (match(r, cols) - 1) * (box_w + col_gap) + cfg$left
   box_h <- 2 * line_h
   top_pad <- 10
   y_px <- function(y) top_pad + y * slot_h
@@ -138,8 +194,9 @@ bracket_html <- function(m, seeds, click_input = NULL,
     click_input
   )
 
-  # One wrestler line inside a match box.
-  line_el <- function(who, id, seed_val, won, label, x, y) {
+  # One wrestler line inside a match box. `drop` (consolation side): the
+  # championship round they lost in, shown just left of the box.
+  line_el <- function(who, id, seed_val, won, label, x, y, drop = NA) {
     is_bye <- is.na(who) || identical(who, "Bye")
     nm <- bracket_split_name(coalesce(who, "Bye"))
     # Keep name + team clear of the result label (~6px per char at these
@@ -165,6 +222,10 @@ bracket_html <- function(m, seeds, click_input = NULL,
       if (won && nzchar(label)) tags$text(
         x = x + box_w - 6, y = y + line_h * 0.72, class = "bk-res",
         `text-anchor` = "end", label
+      ),
+      if (!is.na(drop)) tags$text(
+        x = x - 4, y = y + line_h * 0.72, class = "bk-drop",
+        `text-anchor` = "end", paste(drop, "\u203a")
       )
     )
   }
@@ -180,9 +241,10 @@ bracket_html <- function(m, seeds, click_input = NULL,
       tags$rect(x = x, y = y0, width = box_w, height = box_h, rx = 3, class = "bk-box"),
       tags$line(x1 = x, x2 = x + box_w, y1 = y0 + line_h, y2 = y0 + line_h,
                 class = "bk-div"),
-      line_el(top$who, top$id, top$seed, is_winner(top$id, winner_id), label, x, y0),
+      line_el(top$who, top$id, top$seed, is_winner(top$id, winner_id), label,
+              x, y0, drop = top$drop),
       line_el(bottom$who, bottom$id, bottom$seed, is_winner(bottom$id, winner_id),
-              label, x, y0 + line_h)
+              label, x, y0 + line_h, drop = bottom$drop)
     )
   }
 
@@ -193,6 +255,10 @@ bracket_html <- function(m, seeds, click_input = NULL,
 
   boxes <- lapply(seq_len(nrow(lay)), function(i) {
     b <- lay[i, ]; s <- b$side[[1]]
+    # Drop-in tag on consolation lines that weren't fed by an earlier bout.
+    s$drop <- if (side == "cons") {
+      ifelse(is.na(s$fd), unname(drop_tag[s$id]), NA)
+    } else NA
     match_box(s[1, ], s[2, ], b$winner_wrestler_id, b$label, match_title(b),
               b$x, b$y0, match(b$r, cols))
   })
@@ -214,8 +280,8 @@ bracket_html <- function(m, seeds, click_input = NULL,
     }
   }
 
-  # Champion, right of the final.
-  fin <- lay %>% filter(round == "1st Place Match")
+  # Winner of the tree's last bout (champion / 3rd place), to its right.
+  fin <- lay %>% filter(round == cfg$root)
   final_col <- match(fin$r, cols)
   champ_x <- fin$x + box_w + col_gap
   champ_col <- length(cols) + 1
@@ -230,15 +296,15 @@ bracket_html <- function(m, seeds, click_input = NULL,
   # Placement bouts, stacked under the final in its column (better seed on
   # top, like the bracket's first round).
   pl <- m %>%
-    filter(round %in% bracket_place_rounds) %>%
+    filter(round %in% cfg$place) %>%
     mutate(round = as.character(round)) %>%
-    arrange(match(round, bracket_place_rounds), bout)
+    arrange(match(round, cfg$place), bout)
   place_gap <- box_h + 30
   pl_y0 <- fin$y0 + box_h + 48 + (seq_len(nrow(pl)) - 1) * place_gap
   place_boxes <- lapply(seq_len(nrow(pl)), function(i) {
     b <- pl[i, ]
-    top <- tibble(who = b$winner, id = b$winner_wrestler_id, seed = b$winner_seed)
-    bot <- tibble(who = b$loser, id = b$loser_wrestler_id, seed = b$loser_seed)
+    top <- tibble(who = b$winner, id = b$winner_wrestler_id, seed = b$winner_seed, drop = NA)
+    bot <- tibble(who = b$loser, id = b$loser_wrestler_id, seed = b$loser_seed, drop = NA)
     if (coalesce(b$loser_seed, 99) < coalesce(b$winner_seed, 99)) {
       tmp <- top; top <- bot; bot <- tmp
     }
@@ -250,10 +316,16 @@ bracket_html <- function(m, seeds, click_input = NULL,
   height <- ceiling(max(c(lay$y0, pl_y0)) + box_h + 20)
 
   # Round header bar (HTML, above the SVG).
-  round_labels <- c(
-    sub("^Champ\\. ", "", sub("1st Place Match", "Final", bracket_champ_rounds[cols])),
-    "Champion"
-  )
+  short_round <- function(x) {
+    x <- sub("1st Place Match", "Final", x)
+    x <- sub("3rd Place Match", "3rd Place Bout", x)
+    x <- sub("Consolation Prelim", "Cons. Prelim", x)
+    x <- sub("Cons\\. Round ", "Cons. R", x)
+    x <- sub("Cons\\. 3rd Quarterfinal", "Cons. QF", x)
+    x <- sub("Cons\\. 3rd Semifinal", "Cons. SF", x)
+    sub("^Champ\\. ", "", x)
+  }
+  round_labels <- c(short_round(cfg$rounds[cols]), cfg$end_label)
   col_left <- c(col_x(cols), champ_x)
   col_centers <- c(col_x(cols) + box_w / 2, champ_x + 80)
   click_js <- paste0(
@@ -312,6 +384,7 @@ bracket_html <- function(m, seeds, click_input = NULL,
       .bk-bye  { fill: #aab1ba; font-style: italic; }
       .bk-team { font-size: 10px; fill: #8a94a0; font-weight: 400; }
       .bk-res  { font-size: 10px; fill: #2b6cb0; }
+      .bk-drop { font-size: 9.5px; font-weight: 600; fill: #a0522d; }
       .bk-cap  { font-size: 10px; font-weight: 700; fill: #555;
                  text-transform: uppercase; letter-spacing: .04em; }
       .bk-champ { font-size: 13px; }
