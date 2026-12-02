@@ -26,6 +26,16 @@ ssh wrestle620 'set -e
   sleep 5
   docker compose ps --format "{{.Service}}: {{.Status}}"'
 
+# R takes several seconds to start; Cloudflare returns 502 until it's up.
 echo "Checking https://wrestle620.com ..."
-code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 https://wrestle620.com || true)
-echo "HTTP $code"
+for i in $(seq 1 12); do
+  code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 15 https://wrestle620.com || true)
+  [ "$code" = 200 ] && break
+  sleep 5
+done
+if [ "$code" = 200 ]; then
+  echo "Live: HTTP 200"
+else
+  echo "Site check failed: HTTP $code -- see: ssh wrestle620 'cd /opt/wrestle620 && docker compose logs --tail 50 app'"
+  echo "(HTTP 000 can just mean this Mac's DNS cache is stale.)"
+fi
