@@ -12,7 +12,7 @@ visitor → wrestle620.com (Cloudflare: DNS + HTTPS)
 - **Domain**: registered at Cloudflare. DNS for `wrestle620.com` is created by the
   tunnel's public hostname route -- don't edit it by hand.
 - **Tunnel**: Cloudflare dashboard → Zero Trust → Networks → Tunnels → `wrestle620`.
-  Its route sends `wrestle620.com` to `http://app:3838`.
+  Its routes send `wrestle620.com` and `www.wrestle620.com` to `http://app:3838`.
 - **Server**: DigitalOcean Droplet `wrestle620`. The firewall allows SSH only; the
   tunnel connects outward, so no web ports are open. SSH is key-only.
 - **On the server**: the repo is cloned at `/opt/wrestle620`. `.env` there holds
