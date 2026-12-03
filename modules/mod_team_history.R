@@ -114,7 +114,7 @@ team_history_server <- function(id, data) {
     output$ledger <- renderDT({
       # Best (col 6) is the raw official place integer, so a plain ascending
       # sort puts 1st on top. No scoring caption: everything here is official
-      # scores or actual placements, nothing reconstructed.
+      # scores or actual placements, nothing standardized.
       dt(
         ledger(),
         selection = "single",
@@ -143,7 +143,7 @@ team_history_server <- function(id, data) {
       dat <- team_seasons() %>%
         transmute(
           Year = year, `Off. Place` = official_place,
-          `Off. Score` = official_score, `Recon. Pts` = score,
+          `Off. Score` = official_score, `Std. Pts` = score,
           Qual = qualifiers, Champs = champs, Finalists = finalists,
           AA = aa, `Bonus Pts` = bonus_points, Era = era
         )

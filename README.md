@@ -50,24 +50,24 @@ articles/
   cael_the_greatest.qmd
 ```
 
-### Reconstructed scoring
+### Standardized scoring
 
-Team points / resumes are reconstructed with current NCAA values across all
+Team points / resumes are standardized to current NCAA values across all
 history (see `articles/methodology.md`) and won't match official bracket
 totals. The caveat surfaces three ways: an italic `caption` on every table that
-shows reconstructed points (`fn_ui.R::scoring_caption()`), an `info_icon()`
+shows standardized points (`fn_ui.R::scoring_caption()`), an `info_icon()`
 popover on those card headers, and an **Era** column
 (`fn_eras.R::tournament_era()`) on the careers and team-season tables. All point
 at the **Scoring Notes** tab. Keep the text in sync with the article when the
 methodology changes.
 
 The **Year Rundown** tab is the one exception: it leads with *official* NCAA
-team scores (`team_scores_official`) and shows the reconstruction only as a
-secondary `Recon. Pts` column. See that tab's note below.
+team scores (`team_scores_official`) and shows the standardized score only as a
+secondary `Std. Pts` column. See that tab's note below.
 
 **Prelim (pigtail) points.** `wrestlers_master$team_points` excludes pigtails.
 Team Scores, Careers, Brackets, and Year Rundown each carry a *Count prelim
-points* checkbox, **on by default**; every reconstructed-points column is
+points* checkbox, **on by default**; every standardized-points column is
 prepared both ways in `02_prep_app_data.R` -- the base and a `_wp` twin
 (`score_wp` / `place_wp` on `team_results_annual`, `team_points_wp` /
 `points_per_tourney_wp` on `careers_*`, `*_points_wp` on `bracket_field_*` /
@@ -122,8 +122,8 @@ prepared tables back the rest:
   tab and re-run the two prep scripts. `team_scores.xlsx` also carries 2026,
   which the read script drops until its match data lands. The old
   `ncaa_team_scores.xlsx` / `NCAA_db.xlsx` are superseded and no longer read.
-  The leaderboard leads with official and keeps the era-neutral
-  reconstruction (`team_results_annual$score`) alongside as `Recon. Pts` +
+  The leaderboard leads with official and keeps the standardized
+  score (`team_results_annual$score`) alongside as `Std. Pts` +
   a `Δ` column.
 - `road_warriors` -- one row per wrestler-tournament with at least one win on
   the consolation side of the bracket: `cons_wins` (the "Ultimate Road

@@ -48,7 +48,7 @@ scoring_notes_link <- function(label = "Scoring Notes") {
 
 # Caption wording. "Scoring Notes" is the link above.
 scoring_caption_text <- tagList(
-  "Team points are reconstructed with current NCAA scoring, see ",
+  "Team points are standardized to current NCAA scoring, see ",
   scoring_notes_link(),
   " for details"
 )

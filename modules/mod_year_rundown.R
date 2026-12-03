@@ -1,7 +1,7 @@
 ### Tab: Year Rundown
 ###
 ### Unit of analysis is a single tournament (one year). One year at a time:
-### the team leaderboard (OFFICIAL scoring, with the era-neutral
+### the team leaderboard (OFFICIAL scoring, with the standardized
 ### reconstruction alongside), the individual champions, and one Tournament
 ### Awards table:
 ###
@@ -34,8 +34,8 @@ year_rundown_ui <- function(id, data) {
       width = 350,
       helpText(
         "One tournament at a time. The leaderboard leads with official NCAA ",
-        "team scores; ", tags$b("Recon. Pts"), " is the era-neutral ",
-        "reconstruction used elsewhere in the app."
+        "team scores; ", tags$b("Std. Pts"), " is the standardized ",
+        "score used elsewhere in the app."
       ),
       # Only years with a tournament on record (no 2020), newest first.
       # Type to search.
@@ -46,7 +46,7 @@ year_rundown_ui <- function(id, data) {
       ),
       checkboxInput(
         ns("count_prelims"),
-        "Count prelim (pigtail) points in Recon. Pts", value = TRUE
+        "Count prelim (pigtail) points in Std. Pts", value = TRUE
       )
     ),
     layout_columns(
@@ -215,7 +215,7 @@ year_rundown_server <- function(id, data) {
         transmute(
           Place = official_place, Team = team,
           `Off. Score` = official_score,
-          `Recon. Pts` = recon_pts,
+          `Std. Pts` = recon_pts,
           # blank the delta for the early years that have no reconstruction
           `Δ` = ifelse(
             is.na(recon_pts) | recon_pts == 0, NA_real_,

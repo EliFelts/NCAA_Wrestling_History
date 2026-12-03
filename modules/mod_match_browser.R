@@ -6,7 +6,7 @@
 ### Total Pts). Value boxes summarize whatever the current filter selects.
 ###
 ### Match scores here are as recorded -- unlike team points, they are not
-### reconstructed -- so no scoring caveat applies.
+### standardized -- so no scoring caveat applies.
 
 library(shiny)
 library(bslib)

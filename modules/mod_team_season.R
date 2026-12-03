@@ -85,7 +85,7 @@ team_season_server <- function(id, data) {
       dat <- teamscores_reactive() %>%
         transmute(
           Team = team, Year = year, Place = .place,
-          `Recon. Pts` = .score,
+          `Std. Pts` = .score,
           `Off. Score` = official_score,
           # blank the delta for the rare years with no official score on file
           `Δ` = ifelse(

@@ -10,16 +10,17 @@ wrestle620 is a searchable history of the NCAA Division I Wrestling
 Championships: brackets, results, and team scores from every tournament since
 1928, gathered in one place so fans and media can do things like compare wrestlers' careers, program
 histories, bracket strength and similar nuggets of trivia. Who's the best to never win?
-How would the 1983 Iowa team score compared to the 2026 Penn State team under the current scoring system?
-Was the 2008 149 bracket actually the best ever?
+How would the 1983 Iowa team score compared to the 2026 Penn State team under the same scoring system?
+Was the 2008 149 bracket actually the best ever? This is a good starting point.
 
-wrestle620 is the place to at least start those debates.
-
-The main starting point for the summaries on this site are team points. Much of the
-effort put into building these records was making those team points as comparable as possible,
+Everything here is built from match results. [wrestlingstats.com](https://www.wrestlingstats.com) was the main
+resource used to find PDFs of brackets as well as the history of changes
+to team scoring systems. Most of the
+effort put into building these records was making team points as comparable as possible,
 given that scoring systems and bracketing processes have changed over the tournament's history.
-Across the site, you'll see reconstructed points, which are my best attempt at making
+Across the site, you'll see "standardized" points, which are my best attempt at making
 results comparable. See the [Scoring Notes](#scoring-notes) page for details on how this was done.
+Official team standings come from NCAA records.
 
 ### Why 620?
 
@@ -27,21 +28,6 @@ There are actually 640 matches under the current format. As discussed in the
 [Scoring Notes](#scoring-notes) page, pigtails make unbalanced brackets and have led to a bunch
 of unnecessary headaches. If every bracket had 32 wrestlers, there would be 620
 matches in the tournament, which would make so much more sense...
-
-### Where the data comes from
-
-Everything here is built from match results. [wrestlingstats.com](https://www.wrestlingstats.com) was the main
-resource used to find PDFs of brackets as well as the history of changes
-to team scoring systems.
-
-Official team standings come from NCAA records. Team points shown elsewhere on
-the site are **reconstructed**: today's scoring system is applied to every
-past tournament so wrestlers and teams can be compared across eras. The
-[Scoring Notes](#scoring-notes) tab explains how that works and where it differs from the
-official totals.
-
-Some early tournaments are only partly recorded, for example years where only
-the final rounds survive, and those show what's available.
 
 ### Corrections and contact
 

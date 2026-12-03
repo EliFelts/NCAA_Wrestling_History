@@ -12,7 +12,7 @@ account 3 parts - advancement points, bonus points, and placement points.
 
 1 point on the championship side, 0.5 on the consolation side. This has been the system
 since 1974, before which any advancement, championship or consolation, was worth 1 point.
-Points calculated for summaries here used the current system applied across all years.
+Standardized points used in summaries here apply the current system across all years.
 
 - Pigtails and byes have been treated differently in official team scoring over the years. Prior to 2013,
 in brackets with pigtails an advancement point was awarded to wrestlers who won their first round match;

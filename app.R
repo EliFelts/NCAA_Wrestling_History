@@ -131,8 +131,8 @@ ui <- page_navbar(
   nav_panel("Year Rundown", year_rundown_ui("year_rundown", app_data)),
   # nav_panel("Match Finder", match_browser_ui("matches_browse", app_data)),
   nav_spacer(),
-  nav_panel("Scoring Notes", methodology_ui("methodology", app_data)),
-  nav_panel("About", about_ui("about", app_data))
+  nav_panel("About", about_ui("about", app_data)),
+  nav_panel("Scoring Notes", methodology_ui("methodology", app_data))
 )
 
 server <- function(input, output, session) {

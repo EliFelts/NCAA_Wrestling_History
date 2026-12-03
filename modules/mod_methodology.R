@@ -1,6 +1,6 @@
 ### Tab: Scoring Notes  (file kept as mod_methodology.R)
 ###
-### The reconstructed-scoring write-up (articles/methodology.md, with a gt
+### The standardized-scoring write-up (articles/methodology.md, with a gt
 ### placement-points table inserted at its marker). Static page, no server.
 ### Takes `data` for signature consistency with the other tabs; unused.
 
