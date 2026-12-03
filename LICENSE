@@ -2,7 +2,7 @@
 
 The software code in this repository is licensed under the MIT License.
 
-Copyright (c) Eli Felts 2025
+Copyright (c) 2025-2026 Eli Felts
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -27,3 +27,18 @@ SOFTWARE.
 The data, visualizations, and other non-code outputs in this repository are licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
 
 To view a copy of this license, visit https://creativecommons.org/licenses/by/4.0/
+
+Suggested credit: "Source: wrestle620.com", with a link to https://wrestle620.com where possible.
+
+## Exclusions
+
+The wrestle620 name, logo, wordmark, and icons (including the files in
+www/brand/ and data-raw/brand/) are not licensed under either license above.
+All rights reserved.
+
+The fonts in www/brand/fonts/ and data-raw/brand/fonts/ (Inter, Archivo Black)
+are third-party works under the SIL Open Font License 1.1; their license texts
+are included alongside them.
+
+wrestle620 is an independent project, not affiliated with or endorsed by the
+NCAA.

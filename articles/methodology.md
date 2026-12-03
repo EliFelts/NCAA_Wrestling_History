@@ -14,9 +14,15 @@ account 3 parts - advancement points, bonus points, and placement points.
 since 1974, before which any advancement, championship or consolation, was worth 1 point.
 Points calculated for summaries here used the current system applied across all years.
 
-- Pigtails and byes have been treated differently in official team scoring over the years. At various
-times a bye counted as advancement but often only if the wrestler won their next match. On pages where 
-this comes into play there is a toggle to either count or not count the pigtail results.
+- Pigtails and byes have been treated differently in official team scoring over the years. Prior to 2013,
+in brackets with pigtails an advancement point was awarded to wrestlers who won their first round match;
+this was to account for the fact that they didn't have the opportunity to wrestle a pigtail match. The approach
+on this site is to only count matches that actually happened, so those extra advancement points are not
+included. On pages where pigtails comes into play there is a toggle to either count or not count the pigtail results;
+i.e. you can just throw those results out and see how it changes things.
+- Byes are a little different. They largely happened because of unbalanced brackets where there were less than 32 wrestlers.
+The scoring for those was to assume a pin, so they were worth the advancement value and two bonus points. These
+are scored that way here also. Fortunately, these are pretty rare especially after 1970.
 
 ### Bonus Points
 

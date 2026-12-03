@@ -47,6 +47,7 @@ COPY app.R app.R
 COPY R/ R/
 COPY modules/ modules/
 COPY articles/methodology.md articles/methodology.md
+COPY articles/about.md articles/about.md
 COPY data/app_tables.rds data/app_tables.rds
 # Static brand files (favicon, wordmark, share image) served at /brand/.
 COPY www/brand/ www/brand/

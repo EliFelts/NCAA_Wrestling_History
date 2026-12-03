@@ -49,7 +49,8 @@ for (f in c(
   "modules/mod_match_browser.R",
   "modules/mod_year_rundown.R",
   "modules/mod_team_history.R",
-  "modules/mod_methodology.R"
+  "modules/mod_methodology.R",
+  "modules/mod_about.R"
 )) source(f)
 
 # Brand files live in www/brand/ (built by data-raw/brand/make_brand_assets.R).
@@ -130,7 +131,8 @@ ui <- page_navbar(
   nav_panel("Year Rundown", year_rundown_ui("year_rundown", app_data)),
   # nav_panel("Match Finder", match_browser_ui("matches_browse", app_data)),
   nav_spacer(),
-  nav_panel("Scoring Notes", methodology_ui("methodology", app_data))
+  nav_panel("Scoring Notes", methodology_ui("methodology", app_data)),
+  nav_panel("About", about_ui("about", app_data))
 )
 
 server <- function(input, output, session) {
