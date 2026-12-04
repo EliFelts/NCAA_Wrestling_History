@@ -102,8 +102,14 @@ brand_theme <- bs_theme(
   "card-cap-bg" = "#FFFFFF",
   "border-color" = "#E4E0D8",
   "link-color" = brand$accent
-) |>
-  bs_add_rules("
+)
+
+# Site CSS, served inline in the page <head> rather than compiled into the
+# theme: the theme ships as bootstrap.min.css at a fixed URL, which browsers
+# cache, so returning visitors would keep stale rules after a deploy. The page
+# itself is regenerated on every visit. Comes after Bootstrap's CSS in <head>,
+# so equal-specificity rules here win.
+site_css <- tags$head(tags$style(HTML("
     /* Archivo Black has a single heavy weight; don't let bold synthesize. */
     h1, h2, h3, h4, h5, h6 { font-weight: 400; letter-spacing: -0.01em; }
     .card-header { font-weight: 600; }
@@ -111,8 +117,22 @@ brand_theme <- bs_theme(
     /* Pop-ups above full-screen cards: bslib puts an expanded card at
        z-index 1070 (overlay 1069), over Bootstrap's modal (1055/1050). */
     .modal { z-index: 1080; }
+    /* bslib sets the pop-up's top/bottom gap to 10% of the window WIDTH
+       (~150px on a laptop), pushing tall pop-ups off the bottom. */
+    .modal { --bs-modal-margin: 1.5rem; }
     .modal-backdrop { z-index: 1075; }
-  ")
+    /* Denser tables (see dt() in R/fn_ui.R): smaller type, one line per row. */
+    .dataTables_wrapper { font-size: 0.85rem; }
+    table.dataTable tbody td { white-space: nowrap; }
+    /* Numeric column filters (filter = \"top\"): with scrollX, DataTables
+       copies the header into the table body for sizing. A slider that was
+       open at that moment gets copied too, and since the copy's filter box
+       never gets focus, it never hides -- it sits stuck over the rows. The
+       real slider lives in the visible header (.dataTables_scrollHead). */
+    .dataTables_scrollBody .dataTables_sizing div[style*='position: absolute'] {
+      display: none !important;
+    }
+")))
 
 ui <- page_navbar(
   # Dark (ink) navbar so the wordmark's blue ring reads.
@@ -120,7 +140,7 @@ ui <- page_navbar(
                    alt = "wrestle620", style = "display:block"),
   window_title = site_title,
   navbar_options = navbar_options(bg = brand$ink, theme = "dark"),
-  header = tagList(brand_head, connection_watch_head()),
+  header = tagList(brand_head, site_css, connection_watch_head()),
   theme = brand_theme,
   nav_panel("Individual Career Data", careers_ui("careers", app_data)),
   nav_panel("Individual Season Data", individual_season_ui("individual", app_data)),

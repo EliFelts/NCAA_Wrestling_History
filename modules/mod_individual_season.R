@@ -1,7 +1,7 @@
 ### Tab: Individual Season Data
 ###
 ### Primary table = every wrestler-tournament, filtered by the sidebar.
-### Select a row -> that wrestler's matches from that tournament.
+### Click a row -> pop-up with that wrestler's matches from that tournament.
 
 library(shiny)
 library(bslib)
@@ -44,18 +44,10 @@ individual_season_ui <- function(id, data) {
         multiple = TRUE, options = list(`actions-box` = TRUE)
       )
     ),
-    layout_columns(
-      col_widths = c(6, 6),
-      card(
-        card_header("Individual Tournament Summaries"),
-        season_table_ui(ns("summary")),
-        full_screen = TRUE
-      ),
-      card(
-        card_header("Individual Tournament Matches by Selection"),
-        match_table_ui(ns("matches")),
-        full_screen = TRUE
-      )
+    card(
+      card_header("Individual Tournament Summaries — click a wrestler for their matches"),
+      season_table_ui(ns("summary")),
+      full_screen = TRUE
     )
   )
 }
@@ -81,11 +73,22 @@ individual_season_server <- function(id, data) {
         arrange(desc(`Team Points`))
     })
 
-    selected_season <- season_table_server("summary", seasons_reactive)
+    season_table_server("summary", seasons_reactive)
+
+    all_awards <- award_winners(data)
+    selected_season <- reactiveVal(NULL)
+    watch_row_click(input, session, "summary-table", seasons_reactive, function(row) {
+      selected_season(row)
+      show_detail_modal(
+        sprintf("%s (%s) — %d, %s lbs", row$Name, row$Team, row$Year, row$Weight),
+        summary = season_summary(data, all_awards, row$wrestler_id, row$Year, row$Weight),
+        list(Matches = match_table_ui(session$ns("matches")))
+      )
+    })
 
     matches_reactive <- reactive({
       dat <- selected_season()
-      req(nrow(dat) > 0)
+      req(dat)
 
       data$matches_master %>%
         filter(
@@ -97,6 +100,8 @@ individual_season_server <- function(id, data) {
         arrange(round)
     })
 
-    match_table_server("matches", matches_reactive, show_year = FALSE)
+    match_table_server("matches", matches_reactive, show_year = FALSE,
+                       in_modal = TRUE,
+                       focus = reactive(list(wid = selected_season()$wrestler_id)))
   })
 }

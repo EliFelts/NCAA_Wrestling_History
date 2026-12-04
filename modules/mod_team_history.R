@@ -4,9 +4,9 @@
 ### selected year range: tournament finishes (titles / runner-up / top 4 / top
 ### 10 / best) off official_place, and individual hardware (champions,
 ### All-Americans, and the DISTINCT wrestler counts behind them) off
-### ind_years_formatted. Select a team -> its season-by-season results and its
-### champion / All-American roster; select a season -> that year's individual
-### performances.
+### ind_years_formatted. Click a team -> pop-up with its season-by-season
+### results and its champion / All-American roster; click a season there -> the
+### pop-up's third tab shows that year's individual performances.
 ###
 ### Aggregated live off team_results_annual (~6.7k rows) and
 ### ind_years_formatted (~24k) -- the year-range filter applies before
@@ -42,21 +42,14 @@ team_history_ui <- function(id, data) {
         ns("years"), "Year range",
         min = yr_rng[1], max = yr_rng[2], value = c(1980, yr_rng[2]), sep = ""
       ),
-      helpText("Select a team below to see its season-by-season history.")
+      helpText("Click a team to see its season-by-season history.")
     ),
-    # The ledger is the only thing shown on load -- full height, so rows are
-    # actually visible without scrolling. Selecting a team reveals the
-    # season/roster cards below it; selecting a season adds the individual-
-    # performances card. Keeping the ledger out of that reactive UI means its
-    # table isn't rebuilt every time the selection changes.
+    # The ledger fills the tab; a team's details open in a pop-up.
     card(
-      card_header("All-Time Team Ledger"),
+      card_header("All-Time Team Ledger — click a team for its history"),
       DTOutput(ns("ledger")),
-      full_screen = TRUE,
-      min_height = "500px"
-    ),
-    uiOutput(ns("detail_ui")),
-    uiOutput(ns("season_detail_ui"))
+      full_screen = TRUE
+    )
   )
 }
 
@@ -112,25 +105,42 @@ team_history_server <- function(id, data) {
     })
 
     output$ledger <- renderDT({
-      # Best (col 6) is the raw official place integer, so a plain ascending
+      # Best (col 7, after #) is the raw official place integer, so a plain ascending
       # sort puts 1st on top. No scoring caption: everything here is official
       # scores or actual placements, nothing standardized.
       dt(
         ledger(),
         selection = "single",
-        rownames = FALSE,
+        rank = TRUE,
         filter = "top",
-        options = list(pageLength = 25, order = list(list(2, "desc")))
+        # Titles (after the # column)
+        options = list(pageLength = 25, order = list(list(3, "desc")))
       )
     })
 
-    selected_team <- reactive({
-      ledger()[input$ledger_rows_selected, ]
+    selected_team <- reactiveVal(NULL)
+    selected_season <- reactiveVal(NULL)
+    watch_row_click(input, session, "ledger", ledger, function(row) {
+      selected_team(row)
+      selected_season(NULL)
+      show_detail_modal(
+        sprintf("%s — %d-%d", row$Team, min(input$years), max(input$years)),
+        summary = team_history_summary(data, row, input$years),
+        list(
+          "Season by Season" = DTOutput(ns("seasons")),
+          "Champions & All-Americans" = DTOutput(ns("people")),
+          "Season Wrestlers" = tagList(
+            uiOutput(ns("season_heading")),
+            season_table_ui(ns("ind"))
+          )
+        ),
+        tabs_id = ns("detail_tabs")
+      )
     })
 
     team_seasons <- reactive({
       st <- selected_team()
-      req(nrow(st) > 0)
+      req(st)
       data$team_results_annual %>%
         filter(
           team == st$Team,
@@ -143,7 +153,7 @@ team_history_server <- function(id, data) {
       dat <- team_seasons() %>%
         transmute(
           Year = year, `Off. Place` = official_place,
-          `Off. Score` = official_score, `Std. Pts` = score,
+          `Off. Score` = official_score, "Std.\u00a0Pts" = score,
           Qual = qualifiers, Champs = champs, Finalists = finalists,
           AA = aa, `Bonus Pts` = bonus_points, Era = era
         )
@@ -152,13 +162,14 @@ team_history_server <- function(id, data) {
         selection = "single",
         rownames = FALSE,
         caption = scoring_caption(),
+        in_modal = TRUE,
         options = list(pageLength = 25, order = list(list(0, "asc")))
       )
     })
 
     output$people <- renderDT({
       st <- selected_team()
-      req(nrow(st) > 0)
+      req(st)
 
       dat <- data$ind_years_formatted %>%
         filter(
@@ -186,6 +197,7 @@ team_history_server <- function(id, data) {
         dat,
         selection = "none",
         rownames = FALSE,
+        in_modal = TRUE,
         options = list(
           pageLength = 25,
           order = list(list(4, "asc"), list(1, "desc")),
@@ -197,62 +209,28 @@ team_history_server <- function(id, data) {
       )
     })
 
-    selected_season <- reactive({
-      team_seasons()[input$seasons_rows_selected, ]
+    # Clicking a season fills the pop-up's third tab and switches to it.
+    watch_row_click(input, session, "seasons", team_seasons, function(row) {
+      selected_season(row)
+      nav_select("detail_tabs", "Season Wrestlers")
+    })
+
+    output$season_heading <- renderUI({
+      ss <- selected_season()
+      if (is.null(ss)) {
+        return(helpText("Click a season on the Season by Season tab."))
+      }
+      tags$h6(class = "mb-2", sprintf("%s — %d", ss$team, ss$year))
     })
 
     ind_seasons <- reactive({
       ss <- selected_season()
-      req(nrow(ss) > 0)
+      req(ss)
       data$ind_years_formatted %>%
         filter(team == ss$team, year == ss$year) %>%
         arrange(Weight)
     })
 
-    season_table_server("ind", ind_seasons)
-
-    # Depends only on the TEAM selection -- selecting a season below must not
-    # invalidate this block, or the seasons table it contains would be torn
-    # down and rebuilt on every click, wiping out the very selection that
-    # triggered it.
-    output$detail_ui <- renderUI({
-      st <- selected_team()
-      if (nrow(st) == 0) return(NULL)
-
-      # min_height, not just height: with the ledger card and (soon) the
-      # individual-performances card also competing for the same fillable
-      # column, a bare `height` is only a flex-basis -- flex-shrink still
-      # crushes it toward 0 once the others eat the viewport. min_height is
-      # what flexbox actually treats as a floor. The tab's content area
-      # scrolls once things don't fit (same "scrolls inside the tab, not the
-      # window" pattern as everywhere else in the app).
-      layout_columns(
-        col_widths = c(6, 6),
-        card(
-          card_header(sprintf("Season by Season -- %s", st$Team)),
-          DTOutput(ns("seasons")),
-          full_screen = TRUE,
-          min_height = "450px"
-        ),
-        card(
-          card_header(sprintf("Champions & All-Americans -- %s", st$Team)),
-          DTOutput(ns("people")),
-          full_screen = TRUE,
-          min_height = "450px"
-        )
-      )
-    })
-
-    # Separate output so it can depend on the season selection without
-    # touching the seasons/people block above.
-    output$season_detail_ui <- renderUI({
-      req(nrow(selected_season()) > 0)
-      card(
-        card_header("Individual Performances -- Selected Season"),
-        season_table_ui(ns("ind")),
-        full_screen = TRUE,
-        min_height = "450px"
-      )
-    })
+    season_table_server("ind", ind_seasons, in_modal = TRUE)
   })
 }

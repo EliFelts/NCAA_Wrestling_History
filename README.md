@@ -86,7 +86,10 @@ Each analytical lens = a unit of analysis + one prepared table + one module:
 1. Prototype the idea in `notebooks/` against `data/app_tables.rds`.
 2. Add a section to `data-raw/02_prep_app_data.R` and its output table(s) to the `app_data` list.
 3. Add `modules/mod_<thing>.R` with `<thing>_ui(id, data)` / `<thing>_server(id, data)`.
-   Reuse `season_table_*` / `match_table_*` for standard drill-downs. Build any own
+   Reuse `season_table_*` / `match_table_*` for standard drill-downs. Drill-downs
+   open in a pop-up: `watch_row_click()` + `show_detail_modal()` (`R/fn_ui.R`),
+   with the detail tables built `in_modal = TRUE`, so the main table can fill
+   the tab on a laptop screen. Build any own
    tables with `dt()`, not `datatable()`, so the header stays sticky on scroll. Take
    data as an argument -- never read globals. Return a reactive of the selected row
    for cross-linking.

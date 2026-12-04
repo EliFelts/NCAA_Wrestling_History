@@ -1,8 +1,8 @@
 ### Tab: Year Rundown
 ###
 ### Unit of analysis is a single tournament (one year). One year at a time:
-### the team leaderboard (OFFICIAL scoring, with the standardized
-### reconstruction alongside), the individual champions, and one Tournament
+### the team leaderboard (OFFICIAL scoring, with the standardized score
+### alongside), the individual champions, and one Tournament
 ### Awards table:
 ###
 ###   Outstanding Wrestler / Hodge Trophy -- recorded winners (awards workbook)
@@ -29,36 +29,59 @@ year_rundown_ui <- function(id, data) {
   ns <- NS(id)
   yrs <- sort(unique(data$team_scores_official$year))
 
-  layout_sidebar(
-    sidebar = sidebar(
-      width = 350,
-      helpText(
-        "One tournament at a time. The leaderboard leads with official NCAA ",
-        "team scores; ", tags$b("Std. Pts"), " is the standardized ",
-        "score used elsewhere in the app."
-      ),
+  # No sidebar: the only control is the year, so it sits in a slim bar over
+  # the cards (prev/next buttons + picker), and the cards get the full width.
+  tagList(
+    div(
+      class = "d-flex flex-wrap align-items-center gap-2 mb-2 yr-bar",
+      # form-group margins would throw the row out of line
+      tags$style(".yr-bar .form-group { margin-bottom: 0; }
+                  .yr-bar .shiny-input-container { width: auto !important; }
+                  .yr-bar .checkbox { margin: 0 0 0 1rem; }
+                  .yr-bar .bootstrap-select > .btn { font-weight: 600; }"),
+      actionButton(ns("prev_year"), bsicons::bs_icon("chevron-left"),
+                   class = "btn-sm btn-outline-secondary",
+                   title = "Previous tournament"),
       # Only years with a tournament on record (no 2020), newest first.
       # Type to search.
       pickerInput(
-        ns("year"), "Tournament year",
-        choices = rev(yrs), selected = max(yrs),
-        options = list(`live-search` = TRUE, size = 10)
+        ns("year"), NULL,
+        choices = rev(yrs), selected = max(yrs), width = "fit",
+        options = list(`live-search` = TRUE, size = 10,
+                       style = "btn-sm btn-outline-secondary")
       ),
+      actionButton(ns("next_year"), bsicons::bs_icon("chevron-right"),
+                   class = "btn-sm btn-outline-secondary",
+                   title = "Next tournament"),
       checkboxInput(
         ns("count_prelims"),
-        "Count prelim (pigtail) points in Std. Pts", value = TRUE
+        "Count prelim (pigtail) points in Std. Pts", value = TRUE,
+        width = "auto"
+      ),
+      info_icon(
+        tags$p(
+          "One tournament at a time. The leaderboard leads with official NCAA ",
+          "team scores; ", tags$b("Std. Pts"), " is the standardized score ",
+          "used elsewhere in the app."
+        ),
+        title = "Year Rundown"
       )
     ),
+    # Leaderboard full height on the left; champions over awards on the right.
+    # Clicking a champion or award winner opens their matches in a pop-up.
     layout_columns(
-      col_widths = c(7, 5, 5, 7),
+      col_widths = c(7, 5),
       card(
         card_header("Team Leaderboard"),
         textOutput(ns("official_note")),
         DTOutput(ns("teams_table")),
         full_screen = TRUE
       ),
+      layout_columns(
+      col_widths = c(12, 12),
+      row_heights = c(3, 2),
       card(
-        card_header("Individual Champions"),
+        card_header("Individual Champions — click for matches"),
         DTOutput(ns("champs_table")),
         full_screen = TRUE
       ),
@@ -87,11 +110,7 @@ year_rundown_ui <- function(id, data) {
         ),
         DTOutput(ns("awards_table")),
         full_screen = TRUE
-      ),
-      card(
-        card_header("Matches for Selected Wrestler"),
-        match_table_ui(ns("matches")),
-        full_screen = TRUE
+      )
       )
     )
   )
@@ -102,6 +121,17 @@ year_rundown_server <- function(id, data) {
 
     # pickerInput returns a string; everything below compares to numeric years.
     sel_year <- reactive(as.integer(req(input$year)))
+
+    # Prev/next step through years with a tournament on record (skips 2020).
+    all_years <- sort(unique(data$team_scores_official$year))
+    step_year <- function(dir) {
+      i <- match(sel_year(), all_years) + dir
+      if (i >= 1 && i <= length(all_years)) {
+        updatePickerInput(session, "year", selected = as.character(all_years[i]))
+      }
+    }
+    observeEvent(input$prev_year, step_year(-1))
+    observeEvent(input$next_year, step_year(1))
 
     # ---- source frames scoped to the chosen year ----------------------
 
@@ -133,58 +163,7 @@ year_rundown_server <- function(id, data) {
 
     # One table, one row per award winner (co-winners on computed ties).
     # Every row carries wrestler_id / year / weight_class for the drill-down.
-    awards_year <- reactive({
-      y <- sel_year()
-
-      recorded <- data$tournament_awards %>%
-        filter(year == y) %>%
-        transmute(
-          award, wrestler, team, weight = weight_class,
-          details = coalesce(record, ""),
-          wrestler_id, year, weight_class,
-          ord = match(award, c("Outstanding Wrestler", "Hodge Trophy"))
-        )
-
-      gorriaran <- data$wrestlers_master %>%
-        filter(year == y, falls > 0, !is.na(falls)) %>%
-        mutate(
-          pin_secs = suppressWarnings(as.numeric(hms::as_hms(falls_time))),
-          # 00:00:00 is a missing time, not an instant pin -- treat as unknown
-          # so it doesn't win the tiebreak.
-          pin_secs = ifelse(is.na(pin_secs) | pin_secs == 0, Inf, pin_secs)
-        ) %>%
-        slice_max(falls, n = 1, with_ties = TRUE) %>%
-        slice_min(pin_secs, n = 1, with_ties = TRUE) %>%
-        transmute(
-          award = "Gorriaran Award", wrestler = first_last, team,
-          weight = weight_class,
-          details = paste0(
-            falls, if_else(falls == 1, " fall", " falls"),
-            if_else(is.finite(pin_secs), paste0(", ", falls_time), "")
-          ),
-          wrestler_id, year, weight_class, ord = 3
-        )
-
-      road <- data$road_warriors %>%
-        filter(year == y) %>%
-        slice_max(cons_wins, n = 1, with_ties = TRUE) %>%
-        slice_min(first_loss_rank, n = 1, with_ties = TRUE) %>%
-        slice_min(place_rank, n = 1, with_ties = TRUE) %>%
-        transmute(
-          award = "Ultimate Road Warrior", wrestler = Wrestler, team,
-          weight = weight_class,
-          details = paste0(
-            cons_wins, " cons. ", if_else(cons_wins == 1, "win", "wins"),
-            ", first loss ", first_loss_round,
-            if_else(is.na(placement), ", DNP",
-                    paste0(", placed ", placement))
-          ),
-          wrestler_id, year, weight_class, ord = 4
-        )
-
-      bind_rows(recorded, gorriaran, road) %>%
-        arrange(ord, wrestler)
-    })
+    awards_year <- reactive(award_winners(data, sel_year()))
 
     # ---- team leaderboard -----------------------------------------
 
@@ -215,7 +194,7 @@ year_rundown_server <- function(id, data) {
         transmute(
           Place = official_place, Team = team,
           `Off. Score` = official_score,
-          `Std. Pts` = recon_pts,
+          "Std.\u00a0Pts" = recon_pts,
           # blank the delta for the early years that have no reconstruction
           `Δ` = ifelse(
             is.na(recon_pts) | recon_pts == 0, NA_real_,
@@ -237,11 +216,12 @@ year_rundown_server <- function(id, data) {
     output$champs_table <- renderDT({
       dat <- champs_year() %>%
         transmute(Weight, Champion = Name, Team, Seed)
+      # Never more than ~14 weights: no search box or pager.
       dt(
         dat,
         selection = "single",
         rownames = FALSE,
-        options = list(pageLength = 15, order = list(list(0, "asc")))
+        options = list(dom = "t", pageLength = 50, order = list(list(0, "asc")))
       )
     })
 
@@ -249,38 +229,32 @@ year_rundown_server <- function(id, data) {
       dat <- awards_year() %>%
         transmute(Award = award, Wrestler = wrestler, Team = team,
                   Weight = weight, Details = details)
-      # Selectable: drills to the winner's matches like the champions table.
-      # A few Hodge winners aren't in the data (D-III / NAIA), so picking them
-      # just clears the matches card.
+      # Selectable: opens the winner's matches like the champions table.
+      # A few Hodge winners aren't in the data (D-III / NAIA); clicking them
+      # does nothing.
       dt(dat, selection = "single", rownames = FALSE,
          options = list(dom = "t", ordering = FALSE, pageLength = 50))
     })
 
-    # ---- drill-down: last wrestler picked in either table ----
+    # ---- drill-down: clicked wrestler's matches in a pop-up ----
 
     picked <- reactiveVal(NULL)
 
-    # Only one table holds a selection at a time: picking in one clears the
-    # other, so going back to a table always takes one click (otherwise its
-    # old highlighted row has to be clicked off first).
-    pick_tables <- c("champs_table", "awards_table")
-    clear_others <- function(keep) {
-      for (t in setdiff(pick_tables, keep)) {
-        DT::selectRows(DT::dataTableProxy(t), NULL)
-      }
+    open_matches <- function(wid, name, team, year, weight) {
+      if (is.na(wid)) return()  # award winner not in the data (D-III / NAIA)
+      picked(list(wid = wid, year = year, weight = weight))
+      show_detail_modal(
+        sprintf("%s (%s) — %d, %s lbs", name, team, year, weight),
+        summary = season_summary(data, award_winners(data, year), wid, year, weight),
+        list(Matches = match_table_ui(session$ns("matches")))
+      )
     }
-
-    observeEvent(input$champs_table_rows_selected, {
-      row <- champs_year()[input$champs_table_rows_selected, ]
-      picked(list(wid = row$wrestler_id, year = row$Year, weight = row$Weight))
-      clear_others("champs_table")
+    watch_row_click(input, session, "champs_table", champs_year, function(row) {
+      open_matches(row$wrestler_id, row$Name, row$Team, row$Year, row$Weight)
     })
-    observeEvent(input$awards_table_rows_selected, {
-      row <- awards_year()[input$awards_table_rows_selected, ]
-      picked(list(wid = row$wrestler_id, year = row$year, weight = row$weight_class))
-      clear_others("awards_table")
+    watch_row_click(input, session, "awards_table", awards_year, function(row) {
+      open_matches(row$wrestler_id, row$wrestler, row$team, row$year, row$weight_class)
     })
-    observeEvent(input$year, picked(NULL))
 
     matches_reactive <- reactive({
       p <- picked()
@@ -294,7 +268,9 @@ year_rundown_server <- function(id, data) {
         arrange(round)
     })
 
-    match_table_server("matches", matches_reactive, show_year = FALSE)
+    match_table_server("matches", matches_reactive, show_year = FALSE,
+                       in_modal = TRUE,
+                       focus = reactive(list(wid = picked()$wid)))
 
   })
 }

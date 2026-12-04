@@ -14,13 +14,75 @@ library(DT)
 # scroll region with a frozen header (and horizontal scroll for wide tables).
 # Drop-in for datatable(): caller options merge over the defaults, so columnDefs
 # / order / dom are preserved.
-dt <- function(data, ..., options = list()) {
+#
+# Density (cards are small on a 14" laptop): "compact" halves cell padding,
+# body cells don't wrap (see .dataTables_wrapper rules in app.R), and the
+# "Show N entries" menu is dropped (dom without "l") -- full screen shows more.
+#
+# in_modal = TRUE: fillContainer sizes itself before a pop-up is visible and
+# collapses to a few rows, so pop-up tables use a fixed scroll height instead,
+# sized so the whole pop-up (title, summary line(s), tabs, search, pager,
+# Close: ~550px, plus
+# the .modal gap set in app.R) fits the window.
+#
+# rank = TRUE: a leading "#" column numbered 1..n in the CURRENT sort order
+# (redrawn on every sort/filter/page), instead of DT's row names, which stick
+# to the data's original order. It sits at column index 0, so tables that had
+# row names keep their column indices; tables without them shift by one.
+# Row names are always off (`rownames` is ignored when rank = TRUE).
+#
+# Sort direction: a header's first click sorts descending, except text and
+# place-like columns (.asc_first_cols), which sort ascending first.
+# Numeric columns where smaller is better, so their first click sorts
+# ascending like the text columns (see dt()).
+.asc_first_cols <- c("Place", "Off. Place", "Placement", "Best", "Best Finish",
+                     "Seed", "Weight", "Weight(s)")
+
+dt <- function(data, ..., options = list(), class = "display compact",
+               in_modal = FALSE, rank = FALSE, rownames = TRUE) {
+  if (in_modal) {
+    options <- utils::modifyList(list(scrollY = "calc(100vh - 600px)"), options)
+  }
+  if (rank) {
+    data <- cbind(data.frame(`#` = "", check.names = FALSE), data)
+    rownames <- FALSE
+    options$columnDefs <- c(
+      list(list(targets = 0, orderable = FALSE, searchable = FALSE,
+                className = "dt-right text-muted")),
+      options$columnDefs
+    )
+    options$drawCallback <- DT::JS(
+      "function (settings) {",
+      "  var api = this.api(), start = api.page.info().start;",
+      "  api.column(0, {page: 'current'}).nodes().each(function (cell, i) {",
+      "    cell.innerHTML = start + i + 1;",
+      "  });",
+      "}"
+    )
+  }
+  # First click on a header sorts descending (most points / wins on top),
+  # except where low or alphabetical reads first: text columns and the
+  # place-like ones in .asc_first_cols. columnDefs: the first matching
+  # definition wins, so these go after any caller defs.
+  offset <- if (isTRUE(rownames)) 1 else 0
+  asc_cols <- which(
+    vapply(data, function(x) is.character(x) || is.factor(x), logical(1)) |
+      names(data) %in% .asc_first_cols
+  ) - 1 + offset
+  options$columnDefs <- c(
+    options$columnDefs,
+    if (length(asc_cols))
+      list(list(targets = unname(as.list(asc_cols)), orderSequence = list("asc", "desc"))),
+    list(list(targets = "_all", orderSequence = list("desc", "asc")))
+  )
   DT::datatable(
     data,
     ...,
-    fillContainer = TRUE,
+    rownames = rownames,
+    class = class,
+    fillContainer = !in_modal,
     options = utils::modifyList(
-      list(scrollX = TRUE, scrollCollapse = TRUE),
+      list(scrollX = TRUE, scrollCollapse = TRUE, dom = "frtip"),
       options
     )
   )
@@ -103,4 +165,56 @@ wire_jump_year <- function(input, session, slider_id, jump_id, min, max) {
     },
     ignoreInit = TRUE
   )
+}
+
+# Row-click drill-down shown as a pop-up, so the main table can take the whole
+# tab (on a 14" laptop a 2x2 grid of cards left room for ~0-5 rows each).
+#
+# watch_row_click() fires `on_click(row)` with the clicked row of `rows()`,
+# then clears the table's selection so the same row can be clicked again.
+# The handler stores the row in a reactiveVal that feeds the detail tables
+# (the selection itself is cleared, so it can't drive them).
+#
+# show_detail_modal(): `tabs` is a named list of UI (DT outputs built with
+# dt(in_modal = TRUE)). One entry shows without tabs. A table in a tab that
+# wasn't visible when drawn gets misaligned headers, so columns are
+# re-measured whenever a tab is shown. `extra_footer` (e.g. an actionButton)
+# sits left of Close. `tabs_id` names the tab set so the server can switch tabs
+# with nav_select() (values are the tab labels). `summary` is a character
+# vector of short facts shown in one line under the title (blanks dropped).
+watch_row_click <- function(input, session, table_id, rows, on_click) {
+  proxy <- DT::dataTableProxy(table_id, session = session)
+  observeEvent(input[[paste0(table_id, "_rows_selected")]], {
+    row <- rows()[input[[paste0(table_id, "_rows_selected")]], ]
+    if (nrow(row) == 0) return()
+    on_click(row)
+    DT::selectRows(proxy, NULL)
+  })
+}
+
+show_detail_modal <- function(title, tabs, extra_footer = NULL, tabs_id = NULL,
+                              summary = NULL) {
+  body <- if (length(tabs) == 1) {
+    tabs[[1]]
+  } else {
+    do.call(navset_underline, c(list(id = tabs_id), unname(Map(
+      function(label, x) nav_panel(label, div(class = "pt-2", x)),
+      names(tabs), tabs
+    ))))
+  }
+  summary <- summary[nzchar(summary)]
+  summary_ui <- if (length(summary)) {
+    div(class = "fs-6 fw-semibold mb-2",
+        paste(summary, collapse = "  \u00b7  "))
+  }
+  showModal(modalDialog(
+    title = title, size = "xl", easyClose = TRUE,
+    footer = tagList(extra_footer, modalButton("Close")), summary_ui, body,
+    tags$script(HTML(
+      "$(document).off('shown.bs.tab.dtfix shown.bs.modal.dtfix')
+         .on('shown.bs.tab.dtfix shown.bs.modal.dtfix', '.modal', function () {
+           $.fn.dataTable.tables({visible: true, api: true}).columns.adjust();
+         });"
+    ))
+  ))
 }

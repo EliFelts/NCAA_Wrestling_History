@@ -1,8 +1,9 @@
 ### Tab: Individual Brackets
 ###
 ### Unit of analysis is the (year, weight_class) pair -- for "best bracket ever"
-### debates. Primary table ranks brackets; select one -> its field (with
-### coming-in and whole-career point totals per wrestler) and its match list.
+### debates. Primary table ranks brackets; click one -> pop-up with its field
+### (with coming-in and whole-career point totals per wrestler) and its match
+### list, plus a button to the drawn bracket.
 ###
 ### Metrics come from data/app_tables.rds (bracket_summary_*, bracket_field_*),
 ### built in data-raw/02_prep_app_data.R. The *_best4 / *_all pair differ only in
@@ -53,18 +54,16 @@ brackets_ui <- function(id, data) {
         "Count prelim (pigtail) points in the Pts columns", value = TRUE
       )
     ),
-    # Two tabs: the tables (pick a bracket in the rankings) and the drawn
-    # bracket for that pick. Fixed row heights; the panel scrolls if needed.
+    # Two tabs: the rankings (click a bracket for its field and matches in a
+    # pop-up) and the drawn bracket for that pick. The rankings card is sized
+    # to the window (navbar + tab strip + padding ~ 175px).
     navset_underline(
       id = ns("view_tab"),
       nav_panel(
-        "Rankings & Details",
-        layout_columns(
-          col_widths = c(12, 6, 6),
-          row_heights = c("440px", "520px"),
-          fill = FALSE,
-          class = "mt-3",
+        "Rankings",
           card(
+            class = "mt-3",
+            height = "calc(100vh - 175px)",
             card_header(
               "Bracket Rankings",
               info_icon(
@@ -76,18 +75,7 @@ brackets_ui <- function(id, data) {
             ),
             DTOutput(ns("brackets_table")),
             full_screen = TRUE
-          ),
-          card(
-            card_header("Field for Selected Bracket"),
-            DTOutput(ns("field_table")),
-            full_screen = TRUE
-          ),
-          card(
-            card_header("Matches for Selected Bracket"),
-            match_table_ui(ns("matches")),
-            full_screen = TRUE
           )
-        )
       ),
       nav_panel(
         "Bracket",
@@ -122,7 +110,7 @@ brackets_ui <- function(id, data) {
           ),
           card_body(
             fill = FALSE,
-            helpText("Pick a bracket on the Rankings & Details tab. Click a",
+            helpText("Pick a bracket on the Rankings tab. Click a",
                      "round name to center it; click a wrestler to see their",
                      "matches. On the consolation side, tags like \"QF \u203a\"",
                      "mark the championship round a wrestler dropped in from."),
@@ -194,18 +182,35 @@ brackets_server <- function(id, data) {
           Era = era
         )
 
-      # Top-ranked bracket starts selected so the drawn bracket isn't empty.
       dt(
         dat,
         filter = "top",
-        selection = list(mode = "single", selected = 1),
+        selection = "single",
+        rank = TRUE,
         caption = scoring_caption(),
         options = list(pageLength = 25)
       )
     })
 
+    # Last bracket clicked; until then the top-ranked one, so the Bracket tab
+    # is never empty.
+    clicked_bracket <- reactiveVal(NULL)
     selected_bracket <- reactive({
-      brackets_reactive()[input$brackets_table_rows_selected, ]
+      clicked_bracket() %||% head(brackets_reactive(), 1)
+    })
+    watch_row_click(input, session, "brackets_table", brackets_reactive, function(row) {
+      clicked_bracket(row)
+      show_detail_modal(
+        sprintf("%d — %s lbs", row$year, row$weight_class),
+        list(Field = DTOutput(session$ns("field_table")),
+             Matches = match_table_ui(session$ns("matches"))),
+        extra_footer = actionButton(session$ns("go_bracket"), "Draw bracket",
+                                    class = "btn-primary")
+      )
+    })
+    observeEvent(input$go_bracket, {
+      removeModal()
+      nav_select("view_tab", "Bracket")
     })
 
     output$field_table <- renderDT({
@@ -236,6 +241,7 @@ brackets_server <- function(id, data) {
         field,
         selection = "none",
         rownames = FALSE,
+        in_modal = TRUE,
         options = list(
           pageLength = 25,
           order = list(list(4, "asc")),
@@ -369,6 +375,7 @@ brackets_server <- function(id, data) {
         arrange(round)
     })
 
-    match_table_server("matches", bracket_matches_reactive, show_year = FALSE)
+    match_table_server("matches", bracket_matches_reactive, show_year = FALSE,
+                       in_modal = TRUE)
   })
 }

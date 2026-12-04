@@ -1,7 +1,8 @@
 ### Tab: Team Scores by Season
 ###
-### Primary table = one row per team-season, filtered by the sidebar. Select a
-### row -> that team's individual performances and matches from that tournament.
+### Primary table = one row per team-season, filtered by the sidebar. Click a
+### row -> pop-up with that team's individual performances and matches from
+### that tournament.
 
 library(shiny)
 library(bslib)
@@ -36,23 +37,10 @@ team_season_ui <- function(id, data) {
         ns("count_prelims"), "Count prelim (pigtail) points", value = TRUE
       )
     ),
-    layout_columns(
-      col_widths = c(6, 6, 6),
-      card(
-        card_header("Team Scores by Year"),
-        DTOutput(ns("teamscores_table")),
-        full_screen = TRUE
-      ),
-      card(
-        card_header("Individual Performances from Selected Team"),
-        season_table_ui(ns("seasons")),
-        full_screen = TRUE
-      ),
-      card(
-        card_header("Individual Matches from Selected Team"),
-        match_table_ui(ns("matches")),
-        full_screen = TRUE
-      )
+    card(
+      card_header("Team Scores by Year — click a team for its wrestlers and matches"),
+      DTOutput(ns("teamscores_table")),
+      full_screen = TRUE
     )
   )
 }
@@ -85,7 +73,7 @@ team_season_server <- function(id, data) {
       dat <- teamscores_reactive() %>%
         transmute(
           Team = team, Year = year, Place = .place,
-          `Std. Pts` = .score,
+          "Std.\u00a0Pts" = .score,
           `Off. Score` = official_score,
           # blank the delta for the rare years with no official score on file
           `Δ` = ifelse(
@@ -100,33 +88,41 @@ team_season_server <- function(id, data) {
       dt(
         dat,
         selection = list(mode = "single"),
-        rownames = FALSE,
+        rank = TRUE,
         caption = scoring_caption(),
         options = list(
           pageLength = 25,
-          order = list(list(3, "desc"))
+          order = list(list(4, "desc"))  # Std. Pts (after the # column)
         )
       )
     })
 
-    selected_team <- reactive({
-      teamscores_reactive()[input$teamscores_table_rows_selected, ]
+    all_awards <- award_winners(data)
+    selected_team <- reactiveVal(NULL)
+    watch_row_click(input, session, "teamscores_table", teamscores_reactive, function(row) {
+      selected_team(row)
+      show_detail_modal(
+        sprintf("%s — %d", row$team, row$year),
+        summary = team_year_summary(data, all_awards, row),
+        list(Wrestlers = season_table_ui(session$ns("seasons")),
+             Matches = match_table_ui(session$ns("matches")))
+      )
     })
 
     teamseasons_reactive <- reactive({
       dat <- selected_team()
-      req(nrow(dat) > 0)
+      req(dat)
 
       data$ind_years_formatted %>%
         filter(team %in% dat$team, year %in% dat$year) %>%
         arrange(Weight)
     })
 
-    season_table_server("seasons", teamseasons_reactive)
+    season_table_server("seasons", teamseasons_reactive, in_modal = TRUE)
 
     team_matches_reactive <- reactive({
       dat <- selected_team()
-      req(nrow(dat) > 0)
+      req(dat)
 
       data$matches_master %>%
         filter(
@@ -135,6 +131,8 @@ team_season_server <- function(id, data) {
         )
     })
 
-    match_table_server("matches", team_matches_reactive, show_year = FALSE)
+    match_table_server("matches", team_matches_reactive, show_year = FALSE,
+                       in_modal = TRUE,
+                       focus = reactive(list(team = selected_team()$team)))
   })
 }
