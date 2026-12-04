@@ -362,10 +362,13 @@ bracket_html <- function(m, seeds, click_input = NULL, side = c("champ", "cons")
   div(
     class = "bk-wrap",
     tags$style(HTML(paste0("
-      .bk-wrap { overflow: auto; max-height: 75vh; position: relative;
-                 padding-bottom: 6px;
+      /* Sized to the window so the page itself never scrolls: one scroll
+         bar, inside the bracket. (100vh minus navbar, tab strip, card
+         header and padding; full screen drops the navbar and tabs.) */
+      .bk-wrap { overflow: auto; height: calc(100vh - 265px); min-height: 300px;
+                 position: relative; padding-bottom: 6px;
                  font-family: inherit; }
-      .card[data-full-screen='true'] .bk-wrap { max-height: calc(100vh - 170px); }
+      .card[data-full-screen='true'] .bk-wrap { height: calc(100vh - 175px); }
       .bk-rounds { position: sticky; top: 0; z-index: 2; height: 30px;
                    background: #fff; }
       .bk-round { position: absolute; top: 2px; padding: 3px 8px;
@@ -392,7 +395,7 @@ bracket_html <- function(m, seeds, click_input = NULL, side = c("champ", "cons")
       .bk-click:hover { fill: #1F5FBF; text-decoration: underline; }
       .bk-match:hover .bk-box { stroke: #1F5FBF; }
     ", active_css))),
-    header,
-    svg
+    # .bk-inner is what the card's Fit button zooms (bkFit() in mod_brackets.R).
+    div(class = "bk-inner", header, svg)
   )
 }

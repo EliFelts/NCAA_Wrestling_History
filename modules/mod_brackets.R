@@ -21,7 +21,10 @@ brackets_ui <- function(id, data) {
   weights <- sort(unique(data$bracket_summary_best4$weight_class))
 
   layout_sidebar(
+    # Collapsed automatically on the Bracket tab (its filters only drive the
+    # Rankings list), so the drawn bracket gets the full width.
     sidebar = sidebar(
+      id = ns("sidebar"),
       width = 350,
       helpText(
         "Cross-era comparisons are biased by bracket and placement rules -- ",
@@ -75,15 +78,46 @@ brackets_ui <- function(id, data) {
       ),
       nav_panel(
         "Bracket",
+        # Fit button: zoom the whole bracket into the box (bkFit() below).
+        tags$script(HTML(sprintf("
+          window.bkFit = function(card) {
+            var w = card && card.querySelector('.bk-wrap');
+            if (!w || !w.clientWidth) return;            // tab hidden
+            var inner = w.querySelector('.bk-inner'), svg = w.querySelector('svg.bk');
+            if (card.dataset.fit !== '1') { inner.style.zoom = ''; return; }
+            var W = svg.width.baseVal.value, H = svg.height.baseVal.value + 30;
+            inner.style.zoom = Math.min((w.clientWidth - 4) / W,
+                                        (w.clientHeight - 10) / H, 1);
+            w.scrollTo(0, 0);
+          };
+          $(function() {
+            var card = document.getElementById('%1$s').closest('.card');
+            // re-fit on a new bracket, a window resize, or full screen
+            $(document).on('shiny:value', function(e) {
+              if (e.name === '%1$s') setTimeout(function() { bkFit(card); }, 0);
+            });
+            new ResizeObserver(function() { bkFit(card); }).observe(card);
+          });", ns("bracket")))),
         card(
           class = "mt-3",
           fill = FALSE,
           card_header(
             class = "d-flex justify-content-between align-items-center bk-header",
             # radioGroupButtons carries a form-group bottom margin; drop it here
-            # so the toggle and the Full screen button line up.
+            # so the toggle and the buttons line up.
             tags$style(".bk-header .form-group { margin-bottom: 0; }"),
-            textOutput(ns("bracket_title"), inline = TRUE),
+            div(
+              textOutput(ns("bracket_title"), inline = TRUE),
+              info_icon(
+                tags$p("Pick a bracket on the Rankings tab."),
+                tags$p("Click a round name to center it; click a wrestler to ",
+                       "see their matches. ", tags$b("Fit"), " shrinks the ",
+                       "whole bracket into view."),
+                tags$p("On the consolation side, tags like \"QF \u203a\" mark ",
+                       "the championship round a wrestler dropped in from."),
+                title = "Drawn bracket"
+              )
+            ),
             div(
               class = "d-flex align-items-center gap-2",
               radioGroupButtons(
@@ -91,8 +125,19 @@ brackets_ui <- function(id, data) {
                 choices = c("Championship" = "champ", "Consolation" = "cons"),
                 selected = "champ", size = "sm"
               ),
+              tags$button(
+                type = "button", class = "btn btn-sm btn-outline-secondary",
+                title = "Shrink the whole bracket to fit",
+                onclick = paste0(
+                  "var c=this.closest('.card');",
+                  "c.dataset.fit=(c.dataset.fit==='1'?'':'1');",
+                  "this.classList.toggle('active',c.dataset.fit==='1');",
+                  "bkFit(c);"
+                ),
+                bsicons::bs_icon("arrows-angle-contract"), " Fit"
+              ),
               # bslib's own expand control sits in the card's bottom-right
-              # corner -- off screen for a tall bracket. This clicks it.
+              # corner -- easy to miss. This clicks it.
               tags$button(
                 type = "button", class = "btn btn-sm btn-outline-secondary",
                 title = "Full screen",
@@ -106,10 +151,6 @@ brackets_ui <- function(id, data) {
           ),
           card_body(
             fill = FALSE,
-            helpText("Pick a bracket on the Rankings tab. Click a",
-                     "round name to center it; click a wrestler to see their",
-                     "matches. On the consolation side, tags like \"QF \u203a\"",
-                     "mark the championship round a wrestler dropped in from."),
             uiOutput(ns("bracket"))
           ),
           full_screen = TRUE
@@ -206,6 +247,9 @@ brackets_server <- function(id, data) {
                                     class = "btn-primary")
       )
     })
+    observeEvent(input$view_tab, {
+      toggle_sidebar("sidebar", open = input$view_tab == "Rankings")
+    }, ignoreInit = TRUE)
     observeEvent(input$go_bracket, {
       removeModal()
       nav_select("view_tab", "Bracket")
@@ -261,7 +305,7 @@ brackets_server <- function(id, data) {
     output$bracket <- renderUI({
       dat <- selected_bracket()
       if (nrow(dat) == 0) {
-        return(helpText("Select a bracket in the rankings table above."))
+        return(helpText("Pick a bracket on the Rankings tab."))
       }
       m <- data$matches_master %>%
         filter(year == dat$year, weight_class == dat$weight_class)
@@ -272,8 +316,8 @@ brackets_server <- function(id, data) {
       out <- bracket_html(m, seeds, click_input = session$ns("bracket_wrestler"),
                           side = side)
       if (is.null(out)) {
-        helpText("This bracket's format can't be drawn -- see its matches on",
-                 "the Rankings & Details tab.")
+        helpText("This bracket's format can't be drawn -- click it on the",
+                 "Rankings tab to see its matches.")
       } else {
         out
       }
