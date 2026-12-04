@@ -97,8 +97,7 @@ Each analytical lens = a unit of analysis + one prepared table + one module:
 The **Individual Brackets** tab is the worked example: `bracket_summary_*` /
 `bracket_field_*` in prep, `mod_brackets.R` for the UI. It ranks `(year, weight_class)`
 brackets by returning strength (what the field had banked coming in) or career
-strength (how the field turned out), with a match-shape cluster (bonus rate, OT
-count, average margin) and an era flag for cross-year comparisons. The career
+strength (how the field turned out). The career
 lens is prepared two ways -- best 4 seasons (default) and all seasons -- and the
 tab's "Career totals count" toggle switches between them, matching how the
 careers tab treats the ~27 wrestlers with 5 tournament appearances.
@@ -125,8 +124,7 @@ prepared tables back the rest:
   which the read script drops until its match data lands. The old
   `ncaa_team_scores.xlsx` / `NCAA_db.xlsx` are superseded and no longer read.
   The leaderboard leads with official and keeps the standardized
-  score (`team_results_annual$score`) alongside as `Std. Pts` +
-  a `Δ` column.
+  score (`team_results_annual$score_wp`) alongside as `Std. Pts`.
 - `road_warriors` -- one row per wrestler-tournament with at least one win on
   the consolation side of the bracket: `cons_wins` (the "Ultimate Road
   Warrior" count, byes excluded), `cons_pins`, `first_loss_round`, and the

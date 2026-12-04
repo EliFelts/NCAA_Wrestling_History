@@ -25,7 +25,7 @@ brackets_ui <- function(id, data) {
       width = 350,
       helpText(
         "Cross-era comparisons are biased by bracket and placement rules -- ",
-        "the Era column flags which regime each bracket ran under."
+        "see Scoring Notes."
       ),
       sliderInput(
         ns("years"), "Choose a range of years",
@@ -163,17 +163,14 @@ brackets_server <- function(id, data) {
     output$brackets_table <- renderDT({
       dat <- brackets_reactive() %>%
         transmute(
-          Year = year, Weight = weight_class, Entrants = entrants,
+          Year = year, Weight = weight_class,
           `Returning Pts` = returning_points,
           `Ret. AAs` = returning_aa,
           `Ret. Champs` = returning_champs,
           `Career Pts` = career_points,
           `Career AAs` = career_aa_finishes,
           `Career Champs` = career_champs,
-          `Titles Won` = career_title_total,
-          `Bonus Rate` = bonus_rate, OT = ot_matches,
-          `Avg Margin` = avg_margin,
-          Era = era
+          `Titles Won` = career_title_total
         )
 
       dt(
@@ -182,7 +179,8 @@ brackets_server <- function(id, data) {
         selection = "single",
         rank = TRUE,
         caption = scoring_caption(),
-        options = list(pageLength = 25)
+        options = list(pageLength = 25,
+                       order = list(list(3, "desc")))  # Returning Pts (after #)
       )
     })
 

@@ -140,13 +140,6 @@ year_rundown_server <- function(id, data) {
       data$team_scores_official %>%
         filter(year == sel_year()) %>%
         left_join(counts, by = "team") %>%
-        left_join(
-          data$team_deductions %>%
-            filter(year == sel_year()) %>%
-            group_by(team) %>%
-            summarize(deduction_pts = sum(deduction_pts), .groups = "drop"),
-          by = "team"
-        ) %>%
         arrange(official_place, desc(official_score))
     })
 
@@ -164,13 +157,7 @@ year_rundown_server <- function(id, data) {
 
     output$official_note <- renderText({
       src <- leaderboard()$official_source[1]
-      n_ded <- sum(!is.na(leaderboard()$deduction_pts))
-      ded_txt <- if (n_ded > 0) {
-        sprintf(" %d team-point deduction%s that year (Ded. column).",
-                n_ded, if (n_ded == 1) "" else "s")
-      } else ""
-
-      base <- if (is.na(src)) {
+      if (is.na(src)) {
         "No official team scores recorded for this tournament."
       } else if (src == "recorded") {
         "Official column: recorded NCAA final standings."
@@ -181,7 +168,6 @@ year_rundown_server <- function(id, data) {
           "true finals."
         )
       }
-      paste0(base, ded_txt)
     })
 
     output$teams_table <- renderDT({
@@ -190,13 +176,7 @@ year_rundown_server <- function(id, data) {
           Place = official_place, Team = team,
           `Off. Score` = official_score,
           "Std.\u00a0Pts" = recon_pts,
-          # blank the delta for the early years that have no reconstruction
-          `Δ` = ifelse(
-            is.na(recon_pts) | recon_pts == 0, NA_real_,
-            round(recon_pts - official_score, 1)
-          ),
-          Ded. = deduction_pts,
-          Qual = qualifiers, Champs = champs, Fin = finalists, AA = aa
+          Qual = qualifiers, Champs = champs, Finalists = finalists, AA = aa
         )
       dt(
         dat,
