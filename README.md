@@ -66,16 +66,15 @@ team scores (`team_scores_official`) and shows the standardized score only as a
 secondary `Std. Pts` column. See that tab's note below.
 
 **Prelim (pigtail) points.** `wrestlers_master$team_points` excludes pigtails.
-Team Scores, Careers, Brackets, and Year Rundown each carry a *Count prelim
-points* checkbox, **on by default**; every standardized-points column is
-prepared both ways in `02_prep_app_data.R` -- the base and a `_wp` twin
+Team Scores, Careers, Brackets, and Year Rundown always count them (the
+*Count prelim points* checkbox was dropped); every standardized-points column is
+still prepared both ways in `02_prep_app_data.R` -- the base and a `_wp` twin
 (`score_wp` / `place_wp` on `team_results_annual`, `team_points_wp` /
 `points_per_tourney_wp` on `careers_*`, `*_points_wp` on `bracket_field_*` /
 `bracket_summary_*`). The `_wp` value adds, per pigtail win, current-value
 bonus + 1.0 champ / 0.5 consolation advancement (`prelim_points_by_season` ->
-`wrestlers_wp`, which feeds careers and brackets); ticking the box off falls
-back to the prelim-free base. Best-4 season selection always ranks on the
-prelim-free `team_points` so the chosen seasons don't move with the box.
+`wrestlers_wp`, which feeds careers and brackets); the tabs read the `_wp` twin. Best-4 season selection always ranks on the
+prelim-free `team_points`.
 Individual Season is deliberately left out -- its `Team Points` column stays
 prelim-free.
 

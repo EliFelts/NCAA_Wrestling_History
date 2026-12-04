@@ -10,9 +10,9 @@
 ### and prelim-free bonus; see data-raw/02_prep_app_data.R). Bonus points get the same two-way treatment
 ### (bonus_points / bonus_points_wp). Career totals are carried both
 ### ways -- team_points (prelim-free, the base) and team_points_wp (with
-### prelims) -- for the "count prelim points" toggle. The best-4 selection for
+### prelims) -- the app shows the _wp version. The best-4 selection for
 ### 5-appearance wrestlers always ranks on the prelim-free team_points so the
-### chosen seasons don't shift when the toggle flips.
+### chosen seasons don't depend on pigtails.
 
 library(dplyr)
 library(stringr)

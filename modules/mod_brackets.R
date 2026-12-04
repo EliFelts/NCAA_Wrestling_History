@@ -48,10 +48,6 @@ brackets_ui <- function(id, data) {
         ns("season_cap"), "Career totals count",
         choices = c("Best 4 seasons" = "best4", "All seasons" = "all"),
         selected = "best4"
-      ),
-      checkboxInput(
-        ns("count_prelims"),
-        "Count prelim (pigtail) points in the Pts columns", value = TRUE
       )
     ),
     # Two tabs: the rankings (click a bracket for its field and matches in a
@@ -150,16 +146,14 @@ brackets_server <- function(id, data) {
           weight_class %in% input$weights
         )
 
-      # The "count prelims" toggle just swaps the points columns for their
-      # pigtail-inclusive twins; ranking + display below read the same names.
-      if (isTRUE(input$count_prelims)) {
-        dat <- dat %>%
-          mutate(
-            returning_points = returning_points_wp,
-            returning_points_per_entrant = returning_points_per_entrant_wp,
-            career_points = career_points_wp
-          )
-      }
+      # Prelim (pigtail) points always count: swap in the pigtail-inclusive
+      # twins; ranking + display below read the same names.
+      dat <- dat %>%
+        mutate(
+          returning_points = returning_points_wp,
+          returning_points_per_entrant = returning_points_per_entrant_wp,
+          career_points = career_points_wp
+        )
 
       # Default sort; the table's own column headers let users re-sort by any
       # metric (returning/career points, titles, ...).
@@ -221,8 +215,8 @@ brackets_server <- function(id, data) {
         filter(year %in% dat$year, weight_class %in% dat$weight_class) %>%
         arrange(place_rank) %>%
         mutate(
-          prior_pts = if (isTRUE(input$count_prelims)) prior_points_wp else prior_points,
-          career_pts = if (isTRUE(input$count_prelims)) career_points_wp else career_points
+          prior_pts = prior_points_wp,
+          career_pts = career_points_wp
         ) %>%
         transmute(
           Seed = seed, Wrestler, Team = team,
@@ -305,7 +299,7 @@ brackets_server <- function(id, data) {
     # Summary line over the pop-up's match table: record and team points.
     # The record counts real matches only -- the sheet's win totals include
     # byes, so a bye is listed separately rather than as a win. Team points
-    # follow the sidebar's "count prelim points" box, like the rest of the tab.
+    # include prelim (pigtail) points, like the rest of the tab.
     output$wrestler_summary <- renderUI({
       dat <- selected_bracket()
       id <- input$bracket_wrestler
@@ -319,7 +313,7 @@ brackets_server <- function(id, data) {
       byes <- sum(is_bye)
       f <- bracket_field() %>%
         filter(wrestler_id == id, year == dat$year, weight_class == dat$weight_class)
-      pts <- if (isTRUE(input$count_prelims)) f$season_points_wp[1] else f$season_points[1]
+      pts <- f$season_points_wp[1]
       stat <- function(label, value) {
         div(class = "me-4",
             div(class = "text-muted small", label),
@@ -340,7 +334,7 @@ brackets_server <- function(id, data) {
           if (byes > 0) sprintf(" (+%d bye%s)", byes, if (byes > 1) "s" else "")
         )),
         stat(
-          if (isTRUE(input$count_prelims)) "Team pts (incl. prelims)" else "Team pts",
+          "Team pts",
           if (is.na(pts)) "—" else format(pts, nsmall = if (pts %% 1) 1 else 0)
         )
       )

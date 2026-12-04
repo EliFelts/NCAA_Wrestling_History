@@ -34,8 +34,7 @@ match_table_server <- function(id, matches_data, show_year = TRUE,
           Year = year, Round = round, Weight = weight_class,
           Winner, Result = result,
           Loser, Score,
-          `Termination Time` = termination_time,
-          `Team Points Secured` = winner_team_points_secured
+          `Termination Time` = termination_time
         )
       if (!show_year) dat <- select(dat, -Year)
 

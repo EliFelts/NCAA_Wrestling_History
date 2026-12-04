@@ -25,6 +25,13 @@ n_of <- function(n, singular,
 .award_order <- c("Outstanding Wrestler", "Hodge Trophy",
                   "Gorriaran Award", "Ultimate Road Warrior")
 
+# 1 -> "1st", 2 -> "2nd", 11 -> "11th", 23 -> "23rd".
+.ordinal <- function(n) {
+  suf <- if (n %% 100 %in% 11:13) "th" else
+    switch(as.character(n %% 10), "1" = "st", "2" = "nd", "3" = "rd", "th")
+  paste0(n, suf)
+}
+
 .place_text <- function(rank) {
   if (is.na(rank) || rank > 8) return("Did not place")
   c("Champion", "Runner-up", "3rd place", "4th place", "5th place",
@@ -100,11 +107,21 @@ team_year_summary <- function(data, awards, row) {
   a <- awards %>%
     filter(year == row$year, team == row$team) %>%
     arrange(match(award, .award_order))
+  # "181.5 official pts (181.5 Std.)", then "1st Place" -- with the
+  # standardized place in parentheses only when it differs. Years with no
+  # official score fall back to the standardized numbers alone.
+  pts_place <- if (!is.na(row$official_place)) {
+    c(sprintf("%s official pts (%s Std.)", format(row$official_score),
+              format(row$.score)),
+      paste(.ordinal(row$official_place), "Place",
+            if (!is.na(row$.place) && row$.place != row$official_place)
+              sprintf("(%s Std.)", .ordinal(row$.place)) else "") |> trimws())
+  } else {
+    c(sprintf("%s Std. pts", format(row$.score)),
+      sprintf("%s Place (Std.)", .ordinal(row$.place)))
+  }
   c(
-    if (!is.na(row$official_place))
-      sprintf("Official: place %s, %s pts", row$official_place,
-              format(row$official_score)) else "",
-    sprintf("Std. Pts: place %s, %s pts", row$.place, format(row$.score)),
+    pts_place,
     .record(m, team = row$team),
     n_of(row$qualifiers, "Qualifier"),
     n_of(row$champs, "Champion"),

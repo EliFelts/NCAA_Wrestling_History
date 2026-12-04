@@ -53,11 +53,6 @@ year_rundown_ui <- function(id, data) {
       actionButton(ns("next_year"), bsicons::bs_icon("chevron-right"),
                    class = "btn-sm btn-outline-secondary",
                    title = "Next tournament"),
-      checkboxInput(
-        ns("count_prelims"),
-        "Count prelim (pigtail) points in Std. Pts", value = TRUE,
-        width = "auto"
-      ),
       info_icon(
         tags$p(
           "One tournament at a time. The leaderboard leads with official NCAA ",
@@ -136,7 +131,7 @@ year_rundown_server <- function(id, data) {
     # ---- source frames scoped to the chosen year ----------------------
 
     leaderboard <- reactive({
-      recon_col <- if (isTRUE(input$count_prelims)) "score_wp" else "score"
+      recon_col <- "score_wp"  # prelim (pigtail) points always count
       counts <- data$team_results_annual %>%
         filter(year == sel_year()) %>%
         select(team, recon_pts = all_of(recon_col),

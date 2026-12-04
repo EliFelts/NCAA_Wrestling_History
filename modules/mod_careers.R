@@ -34,9 +34,6 @@ careers_ui <- function(id, data) {
         ns("season_cap"), "Career totals count",
         choices = c("Best 4 seasons" = "best4", "All seasons" = "all"),
         selected = "best4"
-      ),
-      checkboxInput(
-        ns("count_prelims"), "Count prelim (pigtail) points", value = TRUE
       )
     ),
     card(
@@ -52,7 +49,7 @@ careers_server <- function(id, data) {
     careers_reactive <- reactive({
       req(input$dates)
 
-      wp <- isTRUE(input$count_prelims)
+      wp <- TRUE  # prelim (pigtail) points always count
 
       # Careers that OVERLAP the range: any season inside it counts, so a
       # 1978-81 career still shows in a 1980+ view.

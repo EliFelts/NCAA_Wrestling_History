@@ -18,8 +18,7 @@ Standardized points used in summaries here apply the current system across all y
 in brackets with pigtails an advancement point was awarded to wrestlers who won their first round match;
 this was to account for the fact that they didn't have the opportunity to wrestle a pigtail match. The approach
 on this site is to only count matches that actually happened, so those extra advancement points are not
-included. On pages where pigtails comes into play there is a toggle to either count or not count the pigtail results;
-i.e. you can just throw those results out and see how it changes things.
+included. Pigtail matches themselves did happen, so their results are counted.
 - Byes are a little different. They largely happened because of unbalanced brackets where there were less than 32 wrestlers.
 The scoring for those was to assume a pin, so they were worth the advancement value and two bonus points. These
 are scored that way here also. Fortunately, these are pretty rare especially after 1970.
@@ -42,9 +41,7 @@ by a margin of 15+ points was treated as a tech fall for team points.
 - The change to 3-point takedowns and 4-point nearfalls has inflated bonus points. There's no
 good way to deal with this retroactively, so just keep it in mind.
 
-- Pigtails give a wrestler additional opportunities for bonus points. On pages where 
-this comes into play there is a toggle to either count or not count the pigtail results, 
-including any bonus points.
+- Pigtails give a wrestler additional opportunities for bonus points, and those bonus points are counted.
 
 ### Placement
 

@@ -32,9 +32,6 @@ team_season_ui <- function(id, data) {
         choices = data$team_choices, selected = data$team_choices,
         multiple = TRUE,
         options = list(`actions-box` = TRUE, `live-search` = TRUE)
-      ),
-      checkboxInput(
-        ns("count_prelims"), "Count prelim (pigtail) points", value = TRUE
       )
     ),
     card(
@@ -54,7 +51,7 @@ team_season_server <- function(id, data) {
 
     teamscores_reactive <- reactive({
       req(input$years)
-      wp <- isTRUE(input$count_prelims)
+      wp <- TRUE  # prelim (pigtail) points always count
 
       data$team_results_annual %>%
         filter(
