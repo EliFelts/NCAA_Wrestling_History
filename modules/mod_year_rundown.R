@@ -69,6 +69,15 @@ year_rundown_ui <- function(id, data) {
       card(
         card_header("Team Leaderboard"),
         textOutput(ns("official_note")),
+        # Same footnote as the other standardized-points tables (scoring_caption()).
+        div(
+          style = "font-style: italic; font-size: 0.85em; color: #6c757d;",
+          tags$span(style = "color: #dc3545; font-weight: 700; font-style: normal;",
+                    "* "),
+          "Std. Pts are standardized to current NCAA scoring, see ",
+          scoring_notes_link(), " for details. From 2013 on, Std. Pts and ",
+          "the official score match except for team-point deductions."
+        ),
         DTOutput(ns("teams_table")),
         full_screen = TRUE
       ),
