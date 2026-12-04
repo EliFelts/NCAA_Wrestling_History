@@ -50,7 +50,8 @@ for (f in c(
   "modules/mod_year_rundown.R",
   "modules/mod_team_history.R",
   "modules/mod_methodology.R",
-  "modules/mod_about.R"
+  "modules/mod_about.R",
+  "modules/mod_home.R"
 )) source(f)
 
 # Brand files live in www/brand/ (built by data-raw/brand/make_brand_assets.R).
@@ -142,6 +143,7 @@ ui <- page_navbar(
   navbar_options = navbar_options(bg = brand$ink, theme = "dark"),
   header = tagList(brand_head, site_css, connection_watch_head()),
   theme = brand_theme,
+  nav_panel("Home", home_ui("home", app_data)),
   nav_panel("Individual Career Data", careers_ui("careers", app_data)),
   nav_panel("Individual Season Data", individual_season_ui("individual", app_data)),
   nav_panel("Team Scores by Season", team_season_ui("team", app_data)),
@@ -156,11 +158,13 @@ ui <- page_navbar(
 )
 
 server <- function(input, output, session) {
+  # Home tab cards -> preset views on other tabs (see modules/mod_home.R).
+  home_go <- reactive(input$home_go)
   individual_season_server("individual", app_data)
-  careers_server("careers", app_data)
+  careers_server("careers", app_data, goto = home_go)
   team_season_server("team", app_data)
   team_history_server("team_history", app_data)
-  brackets_server("brackets", app_data)
+  brackets_server("brackets", app_data, goto = home_go)
   # seed_performance_server("seeds", app_data)
   year_rundown_server("year_rundown", app_data)
   # match_browser_server("matches_browse", app_data)

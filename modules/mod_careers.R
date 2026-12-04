@@ -44,8 +44,24 @@ careers_ui <- function(id, data) {
   )
 }
 
-careers_server <- function(id, data) {
+# goto: optional reactive from the Home tab's cards (app.R's input$home_go);
+#   "no_title" opens the table filtered to Titles = 0.
+careers_server <- function(id, data, goto = NULL) {
   moduleServer(id, function(input, output, session) {
+    # A one-shot column filter for the next render (see the Home tab). Read
+    # isolated and cleared there, so later re-renders don't re-apply it after
+    # the user clears the box; `preset_n` is what triggers the re-render.
+    preset <- reactiveVal(NULL)
+    preset_n <- reactiveVal(0)
+    if (!is.null(goto)) {
+      observeEvent(goto(), {
+        if (identical(goto(), "no_title")) {
+          preset(list(col = "Titles", search = "0 ... 0"))
+          preset_n(preset_n() + 1)
+        }
+      })
+    }
+
     careers_reactive <- reactive({
       req(input$dates)
 
@@ -94,13 +110,23 @@ careers_server <- function(id, data) {
         ) %>%
         relocate(`Team Points (Std.)`, .before = Appearances)
 
+      preset_n()
+      p <- isolate(preset())
+      search_cols <- NULL
+      if (!is.null(p)) {
+        preset(NULL)
+        # one entry per column, the leading "#" column included
+        search_cols <- c(list(NULL), lapply(names(dat), function(n)
+          if (n == p$col) list(search = p$search) else NULL))
+      }
+
       dt(
         dat,
         filter = "top",
         selection = "single",
         rank = TRUE,
         caption = scoring_caption(),
-        options = list(pageLength = 25)
+        options = list(pageLength = 25, searchCols = search_cols)
       )
     })
 

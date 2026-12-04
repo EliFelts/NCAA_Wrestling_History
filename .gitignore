@@ -13,3 +13,6 @@ data/reference_tables.rds
 
 # server secrets (Cloudflare tunnel token)
 .env
+
+# Local design mockups (not part of the app)
+design/
