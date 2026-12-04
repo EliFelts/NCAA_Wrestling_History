@@ -13,9 +13,7 @@ histories, bracket strength and similar nuggets of trivia. Who's the best to nev
 How would the 1983 Iowa team score compared to the 2026 Penn State team under the same scoring system?
 Was the 2008 149 bracket actually the best ever? This is a good starting point.
 
-Everything here is built from match results. [wrestlingstats.com](https://www.wrestlingstats.com) was the main
-resource used to find PDFs of brackets as well as the history of changes
-to team scoring systems. Most of the
+Everything here is built from match results. Most of the
 effort put into building these records was making team points as comparable as possible,
 given that scoring systems and bracketing processes have changed over the tournament's history.
 Across the site, you'll see "standardized" points, which are my best attempt at making
