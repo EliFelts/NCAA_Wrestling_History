@@ -391,6 +391,8 @@ bracket_html <- function(m, seeds, click_input = NULL, side = c("champ", "cons")
       .bk-cap  { font-size: 10px; font-weight: 700; fill: #555;
                  text-transform: uppercase; letter-spacing: .04em; }
       .bk-champ { font-size: 13px; }
+      .bk-wrap { cursor: grab; }
+      .bk-wrap.bk-dragging, .bk-wrap.bk-dragging * { cursor: grabbing !important; }
       .bk-click { cursor: pointer; }
       .bk-click:hover { fill: #1F5FBF; text-decoration: underline; }
       .bk-match:hover .bk-box { stroke: #1F5FBF; }

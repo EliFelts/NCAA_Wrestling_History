@@ -97,7 +97,44 @@ brackets_ui <- function(id, data) {
               if (e.name === '%1$s') setTimeout(function() { bkFit(card); }, 0);
             });
             new ResizeObserver(function() { bkFit(card); }).observe(card);
-          });", ns("bracket")))),
+          });
+          // Click and drag to pan (mouse only; touch already scrolls). A
+          // press that moves under 5px is still a click, so names and
+          // round buttons keep working; after a real drag the click is
+          // swallowed.
+          (function() {
+            var d = null;
+            document.addEventListener('pointerdown', function(e) {
+              var w = e.target.closest && e.target.closest('.bk-wrap');
+              if (!w || e.pointerType !== 'mouse' || e.button !== 0 ||
+                  e.target.closest('.bk-round')) return;
+              d = {w: w, x: e.clientX, y: e.clientY,
+                   l: w.scrollLeft, t: w.scrollTop, moved: false};
+              e.preventDefault();                      // no text selection
+            });
+            document.addEventListener('pointermove', function(e) {
+              if (!d) return;
+              var dx = e.clientX - d.x, dy = e.clientY - d.y;
+              if (!d.moved && Math.abs(dx) + Math.abs(dy) < 5) return;
+              d.moved = true;
+              d.w.classList.add('bk-dragging');
+              d.w.scrollLeft = d.l - dx;
+              d.w.scrollTop = d.t - dy;
+            });
+            document.addEventListener('pointerup', function() {
+              if (!d) return;
+              d.w.classList.remove('bk-dragging');
+              if (d.moved) {
+                var eat = function(e) { e.stopPropagation(); e.preventDefault(); };
+                document.addEventListener('click', eat, {capture: true, once: true});
+                // no click follows some drags; don't eat the next real one
+                setTimeout(function() {
+                  document.removeEventListener('click', eat, {capture: true});
+                }, 0);
+              }
+              d = null;
+            });
+          })();", ns("bracket")))),
         card(
           class = "mt-3",
           fill = FALSE,
