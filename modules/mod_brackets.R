@@ -126,9 +126,15 @@ brackets_server <- function(id, data) {
       min(data$bracket_summary_best4$year), max(data$bracket_summary_best4$year)
     )
 
+    # career_aa_finishes counts finishes; the table shows distinct wrestlers
+    # (like returning_aa), so count them off the field.
     bracket_summary <- reactive({
       req(input$season_cap)
-      data[[paste0("bracket_summary_", input$season_cap)]]
+      career_aa <- data[[paste0("bracket_field_", input$season_cap)]] %>%
+        group_by(year, weight_class) %>%
+        summarize(career_aa = sum(career_aa > 0), .groups = "drop")
+      data[[paste0("bracket_summary_", input$season_cap)]] %>%
+        left_join(career_aa, by = c("year", "weight_class"))
     })
 
     bracket_field <- reactive({
@@ -157,19 +163,19 @@ brackets_server <- function(id, data) {
 
       # Default sort; the table's own column headers let users re-sort by any
       # metric (returning/career points, titles, ...).
-      dat %>% arrange(desc(returning_points))
+      dat %>% arrange(desc(career_points))
     })
 
     output$brackets_table <- renderDT({
       dat <- brackets_reactive() %>%
         transmute(
           Year = year, Weight = weight_class,
+          `Career Pts` = career_points,
+          `Career AAs` = career_aa,
+          `Career Champs` = career_champs,
           `Returning Pts` = returning_points,
           `Ret. AAs` = returning_aa,
           `Ret. Champs` = returning_champs,
-          `Career Pts` = career_points,
-          `Career AAs` = career_aa_finishes,
-          `Career Champs` = career_champs,
           `Titles Won` = career_title_total
         )
 
@@ -180,7 +186,7 @@ brackets_server <- function(id, data) {
         rank = TRUE,
         caption = scoring_caption(),
         options = list(pageLength = 25,
-                       order = list(list(3, "desc")))  # Returning Pts (after #)
+                       order = list(list(3, "desc")))  # Career Pts (after #)
       )
     })
 
