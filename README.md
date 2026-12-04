@@ -57,7 +57,7 @@ history (see `articles/methodology.md`) and won't match official bracket
 totals. The caveat surfaces three ways: an italic `caption` on every table that
 shows standardized points (`fn_ui.R::scoring_caption()`), an `info_icon()`
 popover on those card headers, and an **Era** column
-(`fn_eras.R::tournament_era()`) on the careers and team-season tables. All point
+(`fn_eras.R::tournament_era()`) on the careers table. All point
 at the **Scoring Notes** tab. Keep the text in sync with the article when the
 methodology changes.
 

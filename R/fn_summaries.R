@@ -87,7 +87,7 @@ season_summary <- function(data, awards, wid, year, weight) {
     .record(m, wid = wid, bonus_pct = pct),
     .place_text(rank),
     if (!is.na(rank) && rank <= 8) "All-American" else "",
-    sprintf("%s team pts", format(s$`Team Points`[1])),
+    sprintf("%s team pts (standardized)", format(s$`Team Points`[1])),
     a$award[order(match(a$award, .award_order))]
   )
 }

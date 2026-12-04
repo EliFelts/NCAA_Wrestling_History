@@ -89,7 +89,13 @@ careers_server <- function(id, data) {
           wrestler_id, career_start, career_end,
           team_points_wp, points_per_tourney_wp, bonus_points_wp,
           Falls, `Total Falls Time`, `Bonus Wins`
-        ))
+        )) %>%
+        # Flag the points as standardized right in the header.
+        rename(
+          `Team Points (Std.)` = `Team Points`,
+          `Team Points per Appearance (Std.)` = `Team Points per Appearance`
+        ) %>%
+        relocate(`Team Points (Std.)`, .before = Appearances)
 
       dt(
         dat,

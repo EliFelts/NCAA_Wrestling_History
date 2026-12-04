@@ -24,7 +24,7 @@ season_table_server <- function(id, seasons_data, in_modal = FALSE) {
       dat <- seasons_data() %>%
         select(
           Name, Team, Weight, Seed, Year, Placement,
-          `Team Points`, `Bonus Percent`, place_rank
+          `Team Points (Std.)` = `Team Points`, `Bonus Percent`, place_rank
         )
 
       # DT sends the ordered Placement factor as plain strings, so sort that

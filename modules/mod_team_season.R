@@ -75,14 +75,9 @@ team_season_server <- function(id, data) {
           Team = team, Year = year, Place = .place,
           "Std.\u00a0Pts" = .score,
           `Off. Score` = official_score,
-          # blank the delta for the rare years with no official score on file
-          `Δ` = ifelse(
-            is.na(official_score), NA_real_,
-            round(.score - official_score, 1)
-          ),
+          `Bonus Points` = bonus_points,
           Qualifiers = qualifiers, Champs = champs,
-          Finalists = finalists, AA = aa,
-          `Bonus Points` = bonus_points, Era = era
+          Finalists = finalists, AA = aa
         )
 
       dt(
