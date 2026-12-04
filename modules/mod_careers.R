@@ -30,6 +30,14 @@ careers_ui <- function(id, data) {
         multiple = TRUE,
         options = list(`actions-box` = TRUE, `live-search` = TRUE)
       ),
+      # Small whole-number ranges: sliders here instead of DT's column
+      # filter row. Max 5 = a 5-appearance career under "All seasons".
+      sliderInput(ns("titles"), "Titles", min = 0, max = 5, value = c(0, 5),
+                  step = 1, ticks = TRUE),
+      sliderInput(ns("aa"), "All-American finishes", min = 0, max = 5,
+                  value = c(0, 5), step = 1, ticks = TRUE),
+      sliderInput(ns("apps"), "Appearances", min = 1, max = 5, value = c(1, 5),
+                  step = 1, ticks = TRUE),
       radioButtons(
         ns("season_cap"), "Career totals count",
         choices = c("Best 4 seasons" = "best4", "All seasons" = "all"),
@@ -45,19 +53,13 @@ careers_ui <- function(id, data) {
 }
 
 # goto: optional reactive from the Home tab's cards (app.R's input$home_go);
-#   "no_title" opens the table filtered to Titles = 0.
+#   "no_title" sets the Titles slider to 0.
 careers_server <- function(id, data, goto = NULL) {
   moduleServer(id, function(input, output, session) {
-    # A one-shot column filter for the next render (see the Home tab). Read
-    # isolated and cleared there, so later re-renders don't re-apply it after
-    # the user clears the box; `preset_n` is what triggers the re-render.
-    preset <- reactiveVal(NULL)
-    preset_n <- reactiveVal(0)
     if (!is.null(goto)) {
       observeEvent(goto(), {
         if (identical(goto(), "no_title")) {
-          preset(list(col = "Titles", search = "0 ... 0"))
-          preset_n(preset_n() + 1)
+          updateSliderInput(session, "titles", value = c(0, 0))
         }
       })
     }
@@ -86,6 +88,13 @@ careers_server <- function(id, data, goto = NULL) {
         d <- d[keep, ]
       }
 
+      d <- d %>%
+        filter(
+          between(Titles, input$titles[1], input$titles[2]),
+          between(`AA Finishes`, input$aa[1], input$aa[2]),
+          between(Appearances, input$apps[1], input$apps[2])
+        )
+
       d %>%
         mutate(
           `Team Points` = if (wp) team_points_wp else `Team Points`,
@@ -110,23 +119,12 @@ careers_server <- function(id, data, goto = NULL) {
         ) %>%
         relocate(`Team Points (Std.)`, .before = Appearances)
 
-      preset_n()
-      p <- isolate(preset())
-      search_cols <- NULL
-      if (!is.null(p)) {
-        preset(NULL)
-        # one entry per column, the leading "#" column included
-        search_cols <- c(list(NULL), lapply(names(dat), function(n)
-          if (n == p$col) list(search = p$search) else NULL))
-      }
-
       dt(
         dat,
-        filter = "top",
         selection = "single",
         rank = TRUE,
         caption = scoring_caption(),
-        options = list(pageLength = 25, searchCols = search_cols)
+        options = list(pageLength = 25)
       )
     })
 
