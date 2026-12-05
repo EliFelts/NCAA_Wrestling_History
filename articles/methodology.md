@@ -55,11 +55,11 @@ points under the current system.
 - Tech falls didn't exist until 1985. Despite that, here any win 
 by a margin of 15+ points was treated as a tech fall for team points. 
 
-- The change to 3-point takedowns and 4-point nearfalls has inflated bonus points. There's no
-good way to deal with this retroactively, so just keep it in mind.
-
 - Pigtails give a wrestler additional opportunities for bonus points, and those bonus points are counted.
 This is why Dan Gable scored 27 team points in 1970 despite finishing 2nd.
+
+- The change to 3-point takedowns (2024) and 4-point nearfalls (2016) has inflated bonus points. There's no
+good way to deal with this retroactively, so just keep it in mind.
 
 ### Placement
 
@@ -121,7 +121,7 @@ points; instead he won 7 consolation matches, placed 3rd, and scored
 19 team points. There's no way to go and fix this because the matches simply didn't
 happen. 
 
-### Team Point deductions
+### Team point deductions
 
 Team point deductions exist for official team scores, but they are ignored in standardized points. For tournaments from 2013-present
 the only difference between official and standardized points are these team point deductions.
