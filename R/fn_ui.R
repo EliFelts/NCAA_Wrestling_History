@@ -251,7 +251,7 @@ site_footer <- function() {
         "var t = document.querySelector('.navbar a[data-value=\"About\"]');",
         "if (t) { t.click(); window.scrollTo(0, 0); }"
       )),
-      tags$a(href = "mailto:info@wrestle620.com", "Report an error"),
+      tags$a(href = "mailto:info@wrestle620.com", "Contact"),
       tags$a(href = "https://x.com/wrestle620", target = "_blank",
              rel = "noopener", title = "@wrestle620 on X",
              `aria-label` = "wrestle620 on X (Twitter)",
