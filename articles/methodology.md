@@ -56,10 +56,37 @@ Extra points are awarded based on placement. The current breakdown is as follows
 - 7th = 4
 - 8th = 3
 
-These point values are used across all years here. Another wrinkle is that
-they didn't place to 8th until 1979. It was 6th from
-1963-1978, 4th from 1941-1962, and 3rd prior to that, with true 2nd place
-matches in some years.
+These point values are used across all years here. Officially, though, both
+the point values and how many places scored have changed many times:
+
+| Years | Places scored | Placement points (1st through last place) |
+|---|---|---|
+| 1929–1940 | 3 | 5-3-1 |
+| 1941–1954 | 4 | 6-4-2-1 |
+| 1955 | 4 | 7-5-3-1 |
+| 1956–1962 | 4 | 10-7-4-2 |
+| 1963–1967 | 6 | 10-7-5-3-2-1 |
+| 1968–1973 | 6 | 12-9-7-5-3-1 |
+| 1974–1978 | 6 | 16-12-9-7-5-3 |
+| 1979–2000 | 8 | 16-12-9-7-5-3-2-1 |
+| 2001–present | 8 | 16-12-10-9-7-6-4-3 |
+
+There were no official team scores in 1928, 1931 or 1933. Some early years
+also had true 2nd-place matches.
+
+A few things stand out:
+
+- **Titles used to count for much more relative to placing.** In the 1930s a
+  champion was worth five times a 3rd-place finisher (5 vs 1). Today it's
+  1.6 times (16 vs 10). Official team races in early eras were decided mostly
+  by champions, and depth matters a lot more now.
+- **The 2001 change flattened the scale.** Every place from 3rd down gained
+  points (3rd went 9 to 10, 8th went 1 to 3), so the bottom of the podium
+  became worth chasing.
+- **Placement scales and the number of places tend to change together**,
+  often alongside changes to the consolation bracket (see below). That's why
+  standardized points apply one scale to every year rather than comparing
+  official scores directly.
 
 If a table spans these boundaries it carries an **Era** column so the
 distinction is clear. Comparisons that only involve the

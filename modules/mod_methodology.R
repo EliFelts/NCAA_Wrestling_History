@@ -60,6 +60,19 @@ methodology_ui <- function(id, data) {
   div(
     class = "p-3 scoring-notes",
     style = "max-width: 900px; margin: 0 auto;",
+    # Markdown tables (e.g. the placement-history table) and list spacing.
+    tags$style(HTML("
+      .scoring-notes table { border-collapse: collapse; margin: 0.25rem 0 1.25rem;
+                             font-size: 0.95em; font-variant-numeric: tabular-nums; }
+      .scoring-notes th, .scoring-notes td { padding: 7px 18px 7px 0;
+                                             text-align: left; vertical-align: top;
+                                             border-bottom: 1px solid #E5E1D8; }
+      .scoring-notes thead th { color: #5A5D66; font-weight: 600; font-size: 0.9em;
+                                border-bottom: 2px solid #C9C4B8; }
+      .scoring-notes tbody tr:last-child td { border-bottom: none; }
+      .scoring-notes td:first-child { font-weight: 600; white-space: nowrap; }
+      .scoring-notes li + li { margin-top: 0.5em; }
+    ")),
     card(
       card_body(methodology_body())
     )
