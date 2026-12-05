@@ -2,7 +2,7 @@
 ###
 ### Landing page: a hero line, three "start with a question" cards that jump
 ### into other tabs already set up, the latest tournament at a glance (official
-### team race + champions), a standardized-points explainer and a footer.
+### team race + champions) and a standardized-points explainer.
 ###
 ### Everything is computed from the data at startup, so it rolls over on its
 ### own when a new tournament is added. Static after that: no server.
@@ -71,7 +71,7 @@ home_ui <- function(id, data) {
   div(
     class = "home",
     tags$style(HTML("
-      .home { max-width: 1120px; margin: 0 auto; padding: 8px 8px 0;
+      .home { max-width: 1120px; margin: 0 auto; padding: 8px 8px 32px;
               display: flex; flex-direction: column; gap: 40px; }
       .home h1, .home h2 { font-family: 'Archivo Black', sans-serif; }
       .home-hero { background: #15171C; color: #F4F1EA; border-radius: 16px;
@@ -127,10 +127,6 @@ home_ui <- function(id, data) {
                      border: 1px solid #4A4D55; color: #F4F1EA; font-weight: 600;
                      text-decoration: none; }
       .home-band a:hover { border-color: #F4F1EA; color: #fff; }
-      .home-foot { display: flex; flex-wrap: wrap; justify-content: space-between;
-                   gap: 12px; padding: 20px 0 32px; font-size: 14px; color: #5A5D66;
-                   border-top: 1px solid #E5E1D8; }
-      .home-foot a { color: #4A4D55; }
     ")),
 
     # ---- hero ----
@@ -228,17 +224,6 @@ home_ui <- function(id, data) {
         )
       ),
       .home_link("How scoring works →", "Scoring Notes", class = NULL)
-    ),
-
-    # ---- footer ----
-    div(
-      class = "home-foot",
-      div("Independent project, not affiliated with the NCAA · Data CC BY 4.0"),
-      div(
-        style = "display: flex; gap: 18px;",
-        .home_link("About", "About", class = NULL),
-        tags$a(href = "mailto:info@wrestle620.com", "Report an error")
-      )
     )
   )
 }

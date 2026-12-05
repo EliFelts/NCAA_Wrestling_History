@@ -55,14 +55,14 @@ brackets_ui <- function(id, data) {
     ),
     # Two tabs: the rankings (click a bracket for its field and matches in a
     # pop-up) and the drawn bracket for that pick. The rankings card is sized
-    # to the window (navbar + tab strip + padding ~ 175px).
+    # to the window (navbar + tab strip + padding + site footer ~ 215px).
     navset_underline(
       id = ns("view_tab"),
       nav_panel(
         "Rankings",
           card(
             class = "mt-3",
-            height = "calc(100vh - 175px)",
+            height = "calc(100vh - 215px)",
             card_header(
               "Bracket Rankings",
               info_icon(

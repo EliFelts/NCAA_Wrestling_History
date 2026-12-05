@@ -142,6 +142,7 @@ ui <- page_navbar(
   window_title = site_title,
   navbar_options = navbar_options(bg = brand$ink, theme = "dark"),
   header = tagList(brand_head, site_css, connection_watch_head()),
+  footer = site_footer(),
   theme = brand_theme,
   nav_panel("Home", home_ui("home", app_data)),
   nav_panel("Individual Career Data", careers_ui("careers", app_data)),

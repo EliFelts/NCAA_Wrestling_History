@@ -218,3 +218,42 @@ show_detail_modal <- function(title, tabs, extra_footer = NULL, tabs_id = NULL,
     ))
   ))
 }
+
+# Site-wide footer: page_navbar(footer = site_footer()) in app.R, so it sits
+# under every tab. Kept to a slim strip -- several tabs size themselves to
+# the window (the bracket viewer, scrolling tables). The About link clicks
+# the navbar's own tab, like scoring_notes_link().
+site_footer <- function() {
+  tags$footer(
+    class = "site-foot",
+    tags$style(HTML("
+      .site-foot { display: flex; flex-wrap: wrap; justify-content: space-between;
+                   gap: 4px 18px; padding: 10px 16px; font-size: 12.5px;
+                   color: #5A5D66; border-top: 1px solid #E5E1D8; }
+      .site-foot a { color: #4A4D55; }
+      .site-foot .links { display: flex; gap: 16px; }
+      /* Tabs are fill containers sized to the window, which suits the app
+         tabs. The page-style tabs run longer than the window: let them grow
+         so the footer follows the content instead of overlapping it. The
+         data-values must match the nav_panel() titles in app.R. */
+      .container-fluid > .tab-content:has(> .tab-pane.active:is(
+          [data-value='Home'], [data-value='About'], [data-value='Scoring Notes'])) {
+        flex: 1 0 auto;
+      }
+    ")),
+    div("Independent project, not affiliated with the NCAA · Data CC BY 4.0",
+        " · wrestle620 is a project of Clearwater Solutions LLC",
+        " · © 2026 Clearwater Solutions LLC"),
+    div(
+      class = "links",
+      tags$a(href = "#", "About", onclick = paste0(
+        "event.preventDefault();",
+        "var t = document.querySelector('.navbar a[data-value=\"About\"]');",
+        "if (t) { t.click(); window.scrollTo(0, 0); }"
+      )),
+      tags$a(href = "mailto:info@wrestle620.com", "Report an error"),
+      tags$a(href = "https://ko-fi.com/wrestle620", target = "_blank",
+             rel = "noopener", "Support the site")
+    )
+  )
+}

@@ -364,8 +364,8 @@ bracket_html <- function(m, seeds, click_input = NULL, side = c("champ", "cons")
     tags$style(HTML(paste0("
       /* Sized to the window so the page itself never scrolls: one scroll
          bar, inside the bracket. (100vh minus navbar, tab strip, card
-         header and padding; full screen drops the navbar and tabs.) */
-      .bk-wrap { overflow: auto; height: calc(100vh - 265px); min-height: 300px;
+         header, padding and site footer; full screen drops all but the header.) */
+      .bk-wrap { overflow: auto; height: calc(100vh - 305px); min-height: 300px;
                  position: relative; padding-bottom: 6px;
                  font-family: inherit; }
       .card[data-full-screen='true'] .bk-wrap { height: calc(100vh - 175px); }

@@ -33,6 +33,13 @@ If you see something that doesn't look right - a misspelled name,
 an error in a result, etc., please reach out to
 [info@wrestle620.com](mailto:info@wrestle620.com)
 
+### Support
+
+wrestle620 is free and ad-free. Hosting runs about $10 a month. If the site
+has been useful to you, you can chip in on
+<a href="https://ko-fi.com/wrestle620" target="_blank" rel="noopener">Ko-fi</a>,
+but there's no pressure, and thanks for visiting either way.
+
 ### Using this data
 
 Data and charts from wrestle620 are free to reuse under
