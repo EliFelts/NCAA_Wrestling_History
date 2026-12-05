@@ -17,7 +17,8 @@ Standardized points used in summaries here apply the current system across all y
 - Pigtails and byes have been treated differently in official team scoring over the years. Prior to 2013,
 in brackets with pigtails an advancement point was awarded to wrestlers who won their first round match;
 this was to account for the fact that they didn't have the opportunity to wrestle a pigtail match. Those extra advancement points are not
-included in standardized points here.
+included in standardized points here, but when a pigtail match was actually wrestled the advancement
+is counted.
 
 - Byes are a little different. They largely happened because of unbalanced brackets where there were fewer than 32 wrestlers.
 The scoring for those was to assume max bonus points, so they were worth the advancement value and two bonus points. These
@@ -33,7 +34,23 @@ These have changed over the years. Current point values are:
 
 To compare apples to apples, this point system was applied across all years.
 
+Officially, bonus values have changed several times (margins in parentheses):
+
+| Years | Fall / forfeit / DQ / default | Tech fall | Major decision | Other |
+|---|---|---|---|---|
+| 1929–1971 | 1 | — | — | — |
+| 1972–1975 | 1 | — | — | Superior decision (10+): 0.5 |
+| 1976–1984 | 1 | — | 0.5 (8–11) | Superior decision (12+): 0.75 |
+| 1985–1987 | 1 | 1 (15+) | 0.5 (8–11) | Superior decision (12–14): 0.75 |
+| 1988–1994 | 1 | 0.75 (15+) | 0.5 (8–14) | — |
+| 1995–1996 | 2 | — | 1 (8–14) | 15+ match termination: 1 |
+| 1997–present | 2 | 1.5 (15+) | 1 (8–14) | — |
+
 A few wrinkles to keep in mind about the bonus point systems:
+
+- The change in bonus point value is a huge part of why official scores 
+were lower before 1995. The 1983 Iowa team would've had 15.5 more bonus
+points under the current system.
 
 - Tech falls didn't exist until 1985. Despite that, here any win 
 by a margin of 15+ points was treated as a tech fall for team points. 
@@ -42,6 +59,7 @@ by a margin of 15+ points was treated as a tech fall for team points.
 good way to deal with this retroactively, so just keep it in mind.
 
 - Pigtails give a wrestler additional opportunities for bonus points, and those bonus points are counted.
+This is why Dan Gable scored 27 team points in 1970 despite finishing 2nd.
 
 ### Placement
 
@@ -82,11 +100,7 @@ A few things stand out:
   by champions, and depth matters a lot more now.
 - **The 2001 change flattened the scale.** Every place from 3rd down gained
   points (3rd went 9 to 10, 8th went 1 to 3), so the bottom of the podium
-  became worth chasing.
-- **Placement scales and the number of places tend to change together**,
-  often alongside changes to the consolation bracket (see below). That's why
-  standardized points apply one scale to every year rather than comparing
-  official scores directly.
+  became more valuable.
 
 If a table spans these boundaries it carries an **Era** column so the
 distinction is clear. Comparisons that only involve the
