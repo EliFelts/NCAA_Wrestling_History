@@ -44,7 +44,8 @@ dt <- function(data, ..., options = list(), class = "display compact",
     options <- utils::modifyList(list(scrollY = "calc(100vh - 600px)"), options)
   }
   if (rank) {
-    data <- cbind(data.frame(`#` = "", check.names = FALSE), data)
+    # rep() so an empty table (every picker option cleared) still binds.
+    data <- cbind(data.frame(`#` = rep("", nrow(data)), check.names = FALSE), data)
     rownames <- FALSE
     options$columnDefs <- c(
       list(list(targets = 0, orderable = FALSE, searchable = FALSE,
