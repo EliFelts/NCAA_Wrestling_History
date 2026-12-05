@@ -156,4 +156,4 @@ scripts above.
 
 ## License
 - Code: MIT License
-- Data and Outputs: [Creative Commons Attribution 4.0 International License (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
+- Data and Outputs: (c) 2026 Clearwater Solutions LLC, all rights reserved. Individual stats, tables and charts may be cited and shared with credit ("Source: wrestle620.com"); no scraping, bulk download, republishing substantial portions, competing databases or AI training. Commercial or bulk use requires a license (info@wrestle620.com). See [LICENSE](LICENSE).

@@ -241,7 +241,7 @@ site_footer <- function() {
         flex: 1 0 auto;
       }
     ")),
-    div("Independent project, not affiliated with the NCAA · Data CC BY 4.0",
+    div("Independent project, not affiliated with the NCAA",
         " · wrestle620 is a project of Clearwater Solutions LLC",
         " · © 2026 Clearwater Solutions LLC"),
     div(
@@ -252,6 +252,10 @@ site_footer <- function() {
         "if (t) { t.click(); window.scrollTo(0, 0); }"
       )),
       tags$a(href = "mailto:info@wrestle620.com", "Report an error"),
+      tags$a(href = "https://x.com/wrestle620", target = "_blank",
+             rel = "noopener", title = "@wrestle620 on X",
+             `aria-label` = "wrestle620 on X (Twitter)",
+             bsicons::bs_icon("twitter-x")),
       tags$a(href = "https://ko-fi.com/wrestle620", target = "_blank",
              rel = "noopener", "Support the site")
     )

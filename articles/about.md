@@ -30,6 +30,8 @@ matches in the tournament, which would make so much more sense...
 If you see something that doesn't look right - a misspelled name,
 an error in a result, etc., please reach out to
 [info@wrestle620.com](mailto:info@wrestle620.com)
+or on twitter at
+<a href="https://x.com/wrestle620" target="_blank" rel="noopener">@wrestle620</a>.
 
 ### Support
 
@@ -40,14 +42,18 @@ No pressure, and thanks for visiting either way.
 
 ### Using this data
 
-Data and charts from wrestle620 are free to reuse under
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Just credit
-**wrestle620.com** and, online, link back to the site. Suggested credit:
-"Source: wrestle620.com".
+You're welcome to cite and share individual stats, tables, and charts from
+wrestle620 in news coverage, social media, research, and personal projects —
+just credit "Source: wrestle620.com" and link back where possible.
+
+Please don't scrape, bulk-download, or republish substantial portions of the
+dataset, or use it to build a competing database or train AI models.
+Commercial or bulk use requires a license — contact
+[info@wrestle620.com](mailto:info@wrestle620.com).
+
+wrestle620 is provided as-is, without warranty of accuracy. It's an
+independent project of Clearwater Solutions LLC, not affiliated with the NCAA.
 
 If you use it in an article, broadcast or project, I'd love to hear about it.
 
-The wrestle620 name and logo aren't covered by the license.
-wrestle620 is an independent project, not affiliated with or endorsed by
-the NCAA.
-
+The wrestle620 name and logo are not available for reuse.

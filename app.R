@@ -74,6 +74,7 @@ brand_head <- tags$head(
   tags$meta(property = "og:image:width", content = "1200"),
   tags$meta(property = "og:image:height", content = "630"),
   tags$meta(name = "twitter:card", content = "summary_large_image"),
+  tags$meta(name = "twitter:site", content = "@wrestle620"),
   tags$meta(name = "twitter:image", content = paste0(site_url, "/brand/social-share.png"))
 )
 

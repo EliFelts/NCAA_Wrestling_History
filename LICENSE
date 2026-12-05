@@ -22,23 +22,30 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-## Data and Content License
+## Data and Content
 
-The data, visualizations, and other non-code outputs in this repository are licensed under the Creative Commons Attribution 4.0 International License (CC BY 4.0).
+The MIT License above covers the software code only. The data,
+visualizations, and other non-code outputs in this repository and on
+wrestle620.com are (c) 2026 Clearwater Solutions LLC. All rights reserved,
+except as follows:
 
-To view a copy of this license, visit https://creativecommons.org/licenses/by/4.0/
+You're welcome to cite and share individual stats, tables, and charts from
+wrestle620 in news coverage, social media, research, and personal projects --
+just credit "Source: wrestle620.com" and link back where possible.
 
-Suggested credit: "Source: wrestle620.com", with a link to https://wrestle620.com where possible.
+Please don't scrape, bulk-download, or republish substantial portions of the
+dataset, or use it to build a competing database or train AI models.
+Commercial or bulk use requires a license -- contact
+[info@wrestle620.com](mailto:info@wrestle620.com).
+
+wrestle620 is provided as-is, without warranty of accuracy. It's an
+independent project of Clearwater Solutions LLC, not affiliated with the NCAA.
 
 ## Exclusions
 
 The wrestle620 name, logo, wordmark, and icons (including the files in
-www/brand/ and data-raw/brand/) are not licensed under either license above.
-All rights reserved.
+www/brand/ and data-raw/brand/) are not licensed for reuse. All rights reserved.
 
 The fonts in www/brand/fonts/ and data-raw/brand/fonts/ (Inter, Archivo Black)
 are third-party works under the SIL Open Font License 1.1; their license texts
 are included alongside them.
-
-wrestle620 is an independent project, not affiliated with or endorsed by the
-NCAA.
