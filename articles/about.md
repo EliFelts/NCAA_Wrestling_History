@@ -46,14 +46,10 @@ You're welcome to cite and share individual stats, tables, and charts from
 wrestle620 in news coverage, social media, research, and personal projects —
 just credit "Source: wrestle620.com" and link back where possible.
 
-Please don't scrape, bulk-download, or republish substantial portions of the
-dataset, or use it to build a competing database or train AI models.
-Commercial or bulk use requires a license — contact
+Commercial or bulk use of data requires a license — contact
 [info@wrestle620.com](mailto:info@wrestle620.com).
 
 wrestle620 is provided as-is, without warranty of accuracy. It's an
 independent project of Clearwater Solutions LLC, not affiliated with the NCAA.
-
-If you use it in an article, broadcast or project, I'd love to hear about it.
 
 The wrestle620 name and logo are not available for reuse.
