@@ -46,11 +46,18 @@ home_ui <- function(id, data) {
     filter(pin_n == pin_falls) %>%
     slice_max(Year, n = 1, with_ties = FALSE)
   pinner_wt <- if (last_pinner$Weight == max(data$ind_years_formatted$Weight[
-    data$ind_years_formatted$Year == last_pinner$Year])) "heavyweight" else
-      paste0(last_pinner$Weight, "-pound")
+    data$ind_years_formatted$Year == last_pinner$Year
+  ])) {
+    "heavyweight"
+  } else {
+    paste0(last_pinner$Weight, "-pound")
+  }
   # Is that season tied for the Season tab's top row as it opens (all years,
   # sorted by team points)?
   pinner_on_top <- last_pinner$`Team Points` == max(data$ind_years_formatted$`Team Points`)
+  # How many seasons share that top score ("perfect tournament runs").
+  n_perfect <- sum(data$ind_years_formatted$`Team Points` ==
+                     max(data$ind_years_formatted$`Team Points`), na.rm = TRUE)
   top_bracket <- data$bracket_summary_best4 %>%
     slice_max(career_points_wp, n = 1, with_ties = FALSE)
   top_teams <- data$team_results_annual %>%
@@ -125,10 +132,14 @@ home_ui <- function(id, data) {
     # ---- hero ----
     div(
       class = "home-hero",
-      tags$h1(sprintf("Every NCAA D1 championship match since %d.",
-                      min(data$team_results_annual$year))),
-      tags$p("Careers, brackets and team scores from every national tournament,",
-             "with team points standardized so you can compare across eras.")
+      tags$h1(sprintf(
+        "Every NCAA D1 championship match since %d.",
+        min(data$team_results_annual$year)
+      )),
+      tags$p(
+        "Careers, brackets and team scores from every national tournament,",
+        "with team points standardized so you can compare across eras."
+      )
     ),
 
     # ---- question cards ----
@@ -136,58 +147,90 @@ home_ui <- function(id, data) {
       div(
         class = "home-qs",
         card_q(
-          sprintf("How far ahead was %s of the other all-time greats?",
-                  top_careers$Wrestler[1]),
-          sprintf(paste("His %s standardized team points top every NCAA career on record;",
-                        "%s is next at %s. Sort by any column, or narrow by era, team,",
-                        "titles or appearances in the sidebar."),
-                  .fmt_pts(top_careers$team_points_wp[1]), top_careers$Wrestler[2],
-                  .fmt_pts(top_careers$team_points_wp[2])),
+          sprintf(
+            "How far ahead was %s of the other all-time greats?",
+            top_careers$Wrestler[1]
+          ),
+          sprintf(
+            paste(
+              "His %s standardized team points top every NCAA career on record;",
+              "%s is next at %s. Sort by any column, or narrow by era, team,",
+              "titles or appearances in the sidebar."
+            ),
+            .fmt_pts(top_careers$team_points_wp[1]), top_careers$Wrestler[2],
+            .fmt_pts(top_careers$team_points_wp[2])
+          ),
           "Explore Individual Career Data →", "Individual Career Data"
         ),
         card_q(
           "When did someone last pin their way to a title?",
-          sprintf(paste("It hasn't happened since %d, when %s of %s pinned his way",
-                        "through the %s bracket. %s to see who he pinned in the final."),
-                  last_pinner$Year, last_pinner$Name, last_pinner$Team, pinner_wt,
-                  if (pinner_on_top) sprintf("His %d season is tied for the top of the table: click it", last_pinner$Year)
-                  else sprintf("Find his %d row in the table and click it", last_pinner$Year)),
+          sprintf(
+            paste(
+              "It hasn't happened since %d, when %s of %s pinned his way",
+              "through the %s bracket. %s to see who he pinned in the final."
+            ),
+            last_pinner$Year, last_pinner$Name, last_pinner$Team, pinner_wt,
+            if (pinner_on_top) {
+              sprintf(
+                "His %d season is one of %d perfect tournament runs in history: click it",
+                last_pinner$Year, n_perfect
+              )
+            } else {
+              sprintf("Find his %d row in the table and click it", last_pinner$Year)
+            }
+          ),
           "Explore Individual Season Data →", "Individual Season Data"
         ),
         card_q(
           "What's the best team score ever?",
-          sprintf(paste("It's no surprise that %s holds the record with %s",
-                        "standardized points in %d. But 2nd place may surprise you -",
-                        "it's %s %s team%s."),
-                  top_teams$team[1], .fmt_pts(top_teams$score_wp[1]), top_teams$year[1],
-                  if (grepl("^[AEIOU]", top_teams$team[2])) "an" else "a",
-                  top_teams$team[2],
-                  if (second_not_best_official)
-                    " and it wasn't even the year when they had the highest official score"
-                  else ""),
+          sprintf(
+            paste(
+              "It's no surprise that %s holds the record with %s",
+              "standardized points in %d. But 2nd place may surprise you -",
+              "it's %s %s team%s."
+            ),
+            top_teams$team[1], .fmt_pts(top_teams$score_wp[1]), top_teams$year[1],
+            if (grepl("^[AEIOU]", top_teams$team[2])) "an" else "a",
+            top_teams$team[2],
+            if (second_not_best_official) {
+              " and it wasn't even the year when they had the highest official score"
+            } else {
+              ""
+            }
+          ),
           "Explore Team Scores by Season →", "Team Scores by Season"
         ),
         card_q(
           sprintf("How far ahead is %s in team titles?", titles$team[1]),
-          sprintf(paste("%s has won %d NCAA team titles, %d more than anyone else",
-                        "(%s, %d), and its most recent came in %d. Click a team for",
-                        "its season-by-season history."),
-                  titles$team[1], titles$n[1], titles$n[1] - titles$n[2],
-                  titles$team[2], titles$n[2], titles$last[1]),
+          sprintf(
+            paste(
+              "%s has won %d NCAA team titles, %d more than anyone else",
+              "(%s, %d), and its most recent came in %d. Click a team for",
+              "its season-by-season history."
+            ),
+            titles$team[1], titles$n[1], titles$n[1] - titles$n[2],
+            titles$team[2], titles$n[2], titles$last[1]
+          ),
           "Explore Team History →", "Team History"
         ),
         card_q(
-          sprintf("Was %d at %s the toughest bracket ever?",
-                  top_bracket$year, top_bracket$weight_class),
-          sprintf("Its field tops the rankings at %s combined career points. Compare it to others and explore the brackets in detail.",
-                  .fmt_pts(top_bracket$career_points_wp)),
+          sprintf(
+            "Was %d at %s the toughest bracket ever?",
+            top_bracket$year, top_bracket$weight_class
+          ),
+          sprintf(
+            "Its field tops the rankings at %s combined career points. Compare it to others and explore the brackets in detail.",
+            .fmt_pts(top_bracket$career_points_wp)
+          ),
           "Explore Individual Brackets →", "Individual Brackets"
         ),
         card_q(
           "Looking for a specific year?",
-          paste("For a quick lookup of a season's results, check out the",
-                "individual tournament rundowns: team standings, champions and",
-                "awards, one year at a time."),
+          paste(
+            "For a quick lookup of a season's results, check out the",
+            "individual tournament rundowns: team standings, champions and",
+            "awards, one year at a time."
+          ),
           "Explore Year Rundown →", "Year Rundown"
         )
       )
@@ -201,9 +244,11 @@ home_ui <- function(id, data) {
         div(class = "home-ring", `aria-hidden` = "true"),
         div(
           div(class = "home-band-title", "What are standardized points?"),
-          div(class = "home-band-body",
-              "Today's team scoring applied to every match ever wrestled, so a",
-              "1983 team and a 2026 team are measured on the same scale.")
+          div(
+            class = "home-band-body",
+            "Today's team scoring applied to every match ever wrestled, so a",
+            "1983 team and a 2026 team are measured on the same scale."
+          )
         )
       ),
       .home_link("How scoring works →", "Scoring Notes", class = NULL)
