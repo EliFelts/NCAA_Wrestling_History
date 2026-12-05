@@ -17,9 +17,9 @@ Standardized points used in summaries here apply the current system across all y
 - Pigtails and byes have been treated differently in official team scoring over the years. Prior to 2013,
 in brackets with pigtails an advancement point was awarded to wrestlers who won their first round match;
 this was to account for the fact that they didn't have the opportunity to wrestle a pigtail match. Those extra advancement points are not
-included in standardize points here.
+included in standardized points here.
 
-- Byes are a little different. They largely happened because of unbalanced brackets where there were less than 32 wrestlers.
+- Byes are a little different. They largely happened because of unbalanced brackets where there were fewer than 32 wrestlers.
 The scoring for those was to assume max bonus points, so they were worth the advancement value and two bonus points. These
 are scored that way here also. Fortunately, these are pretty rare especially after 1970.
 
@@ -58,7 +58,7 @@ Extra points are awarded based on placement. The current breakdown is as follows
 
 These point values are used across all years here. Another wrinkle is that
 they didn't place to 8th until 1979. It was 6th from
-1963-1978, 4th from 1941-1963, and 3rd prior to that, with true 2nd place
+1963-1978, 4th from 1941-1962, and 3rd prior to that, with true 2nd place
 matches in some years.
 
 If a table spans these boundaries it carries an **Era** column so the
@@ -74,7 +74,7 @@ A bigger problem in comparing eras is who even got to keep wrestling after a los
 - **1972–1985:** only wrestlers who lost to a semifinalist wrestled back.
 - **Before 1972:** limited or no consolation.
 
-This matters a lot. For example, In 2024 Tyler Kasak lost in the first round to Jaden Abas,
+This matters a lot. For example, in 2024 Tyler Kasak lost in the first round to Jaden Abas,
 who then lost in the second. If this happened in 1995, Kasak would've finished 0–1 with zero team
 points; instead he won 7 consolation matches, placed 3rd, and scored
 19 team points. There's no way to go and fix this because the matches simply didn't

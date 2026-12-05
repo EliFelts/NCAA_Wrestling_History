@@ -1,8 +1,8 @@
 ### Tab: Home
 ###
-### Landing page: a hero line, "start with a question" cards (one per
-### tab, stacked) that open the other tabs, the latest tournament at a glance (official
-### team race + champions) and a standardized-points explainer.
+### Landing page: a hero line, question cards (one per
+### tab, two-column grid) that open the other tabs, and a standardized-points
+### explainer.
 ###
 ### Everything is computed from the data at startup, so it rolls over on its
 ### own when a new tournament is added. Static after that: no server.
@@ -69,23 +69,8 @@ home_ui <- function(id, data) {
     summarise(n = n(), last = max(year), .groups = "drop") %>%
     arrange(desc(n))
 
-  # ---- latest tournament ----
-  yr <- max(data$team_scores_official$year)
-  race <- data$team_scores_official %>%
-    filter(year == yr) %>%
-    arrange(official_place) %>%
-    head(5)
-  record_note <- if (race$official_score[1] >= max(data$team_scores_official$official_score)) {
-    sprintf("%s's %s is a tournament record.", race$team[1],
-            .fmt_pts(race$official_score[1]))
-  } else ""
-  champs <- data$ind_years_formatted %>%
-    filter(Year == yr, place_rank == 1) %>%
-    arrange(Weight)
-  ow <- award_winners(data, yr) %>% filter(award == "Outstanding Wrestler")
-
-  # One card per tab, stacked: tab name, a question, a line on what the tab
-  # does, and a link that opens it.
+  # One card per tab, two to a row (one on narrow screens): tab name, a
+  # question, a line on what the tab does, and a link that opens it.
   card_q <- function(title, body, link_label, tab) {
     tags$a(
       href = "#", class = "home-q", onclick = .home_go_js(tab),
@@ -108,9 +93,8 @@ home_ui <- function(id, data) {
                       line-height: 1.05; max-width: 760px; }
       .home-hero p { margin: 0; font-size: 18px; line-height: 1.5;
                      color: #B9BCC4; max-width: 640px; }
-      .home-kicker { margin: 0 0 14px; font-size: 13px; font-weight: 700;
-                     letter-spacing: .1em; text-transform: uppercase; color: #5A5D66; }
-      .home-qs { display: flex; flex-direction: column; gap: 14px; }
+      .home-qs { display: grid; gap: 16px;
+                 grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); }
       .home-q { display: flex; flex-direction: column; gap: 10px; padding: 22px;
                 background: #fff; border: 1px solid #E5E1D8; border-radius: 14px;
                 color: #15171C; text-decoration: none;
@@ -124,26 +108,6 @@ home_ui <- function(id, data) {
       .home-q-body { font-size: 15px; line-height: 1.5; color: #4A4D55; }
       .home-q-link, .home-link { margin-top: auto; font-weight: 600; color: #1F5FBF;
                                  text-decoration: none; }
-      .home-latest-head { display: flex; flex-wrap: wrap; align-items: baseline;
-                          justify-content: space-between; gap: 8px; margin-bottom: 14px; }
-      .home-latest-head h2 { margin: 0; font-size: 26px; }
-      .home-panels { display: flex; flex-wrap: wrap; gap: 16px; }
-      .home-panel { background: #fff; border: 1px solid #E5E1D8; border-radius: 14px;
-                    padding: 18px 22px; min-width: 0; }
-      .home-panel h3 { margin: 0 0 10px; font-family: inherit; font-size: 16px;
-                       font-weight: 700; }
-      .home-panel table { width: 100%; border-collapse: collapse; font-size: 15px; }
-      .home-panel th { color: #5A5D66; font-size: 13px; font-weight: 600;
-                       padding: 6px 0; text-align: left; }
-      .home-panel td { padding: 8px 0; border-top: 1px solid #EEEBE4; }
-      .home-num { text-align: right !important; font-variant-numeric: tabular-nums; }
-      .home-champs { display: grid; column-gap: 24px; font-size: 15px;
-                     grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
-      .home-champ { display: flex; gap: 12px; padding: 8px 0;
-                    border-top: 1px solid #EEEBE4; }
-      .home-champ .wt { width: 32px; flex: none; color: #5A5D66;
-                        font-variant-numeric: tabular-nums; }
-      .home-note { margin-top: 10px; font-size: 13px; color: #5A5D66; }
       .home-band { background: #15171C; color: #F4F1EA; border-radius: 16px;
                    padding: 26px 30px; display: flex; flex-wrap: wrap;
                    align-items: center; justify-content: space-between; gap: 20px; }
@@ -169,7 +133,6 @@ home_ui <- function(id, data) {
 
     # ---- question cards ----
     div(
-      tags$h2(class = "home-kicker", "Start with a question"),
       div(
         class = "home-qs",
         card_q(
@@ -226,50 +189,6 @@ home_ui <- function(id, data) {
                 "individual tournament rundowns: team standings, champions and",
                 "awards, one year at a time."),
           "Explore Year Rundown →", "Year Rundown"
-        )
-      )
-    ),
-
-    # ---- latest tournament ----
-    div(
-      div(
-        class = "home-latest-head",
-        tags$h2(sprintf("%d Championships", yr)),
-        .home_link("Full year rundown →", "Year Rundown")
-      ),
-      div(
-        class = "home-panels",
-        div(
-          class = "home-panel", style = "flex: 1 1 320px;",
-          tags$h3("Team race"),
-          tags$table(
-            tags$thead(tags$tr(tags$th("#"), tags$th("Team"),
-                               tags$th(class = "home-num", "Points"))),
-            tags$tbody(lapply(seq_len(nrow(race)), function(i) {
-              tags$tr(
-                tags$td(style = "width: 28px", race$official_place[i]),
-                tags$td(style = if (i == 1) "font-weight: 600", race$team[i]),
-                tags$td(class = "home-num", .fmt_pts(race$official_score[i]))
-              )
-            }))
-          ),
-          div(class = "home-note", paste("Official scores.", record_note))
-        ),
-        div(
-          class = "home-panel", style = "flex: 1.4 1 420px;",
-          tags$h3("Champions"),
-          div(
-            class = "home-champs",
-            lapply(seq_len(nrow(champs)), function(i) {
-              div(class = "home-champ",
-                  span(class = "wt", champs$Weight[i]),
-                  span(tags$b(champs$Name[i]), " ",
-                       span(style = "color: #5A5D66", champs$Team[i])))
-            })
-          ),
-          if (nrow(ow))
-            div(class = "home-note",
-                paste("Outstanding Wrestler:", paste(ow$wrestler, collapse = ", ")))
         )
       )
     ),
