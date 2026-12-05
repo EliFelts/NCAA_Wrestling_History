@@ -124,7 +124,7 @@ happen.
 ### Team point deductions
 
 Team point deductions exist for official team scores. Typically these are single points at a time because
-of unsporstmanlike conduct, things like coaches badgering refs or wrestlers tossing
+of unsportsmanlike conduct, things like coaches badgering refs or wrestlers tossing
 their headgear. There's also a wrinkle in the rule book that if a wrestler is disqualified
 from the tournament their team points are all forfeited. This includes missing weight, and it's 
 actually happened - in 2011, Joe LeBlanc of Wyoming missed weight on day 3 of the tournament after
