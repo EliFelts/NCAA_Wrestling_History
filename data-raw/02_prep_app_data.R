@@ -37,8 +37,9 @@ reference_tables <- readRDS("data/reference_tables.rds")
 # Prelim (pigtail) team points -----------------------------------------
 #
 # wrestlers_master$team_points excludes pigtails (methodology.md). The Team
-# Scores, Careers, Brackets and Year Rundown tabs have a "count prelim points"
-# toggle, so every reconstructed-points column is carried both ways: the base
+# Scores, Careers, Brackets and Year Rundown tabs once had a "count prelim
+# points" toggle (the app now always counts them), so every reconstructed-
+# points column is carried both ways: the base
 # (prelim-free) and a `_wp` variant that adds, per pigtail win, current-value
 # bonus points + a 1.0 champ / 0.5 consolation advancement point (the same
 # rule the official-score path uses). This roll-up is per wrestler-season;
@@ -101,8 +102,11 @@ wrestlers_wp <- wrestlers_master %>%
   )
 
 # Individual season table, display-formatted -------------------------------
+#
+# Team Points counts pigtail wins (team_points_wp), like every
+# other tab -- the app always counts prelim points.
 
-ind_years_formatted <- wrestlers_master %>%
+ind_years_formatted <- wrestlers_wp %>%
   mutate(
     display_name = word(wrestler_id, 1, sep = "_", ),
     Record = str_c(wins, losses, sep = "-"),
@@ -113,7 +117,7 @@ ind_years_formatted <- wrestlers_master %>%
     Name = display_name, Team = team, Weight = weight_class,
     Seed = seed,
     Year = year,
-    Placement = placement, `Team Points` = team_points,
+    Placement = placement, `Team Points` = team_points_wp,
     `Bonus Points` = bonus_points, Record,
     Terminations = terminations, Pins = falls,
     Bonus = bonus,
