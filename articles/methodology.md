@@ -123,5 +123,11 @@ happen.
 
 ### Team point deductions
 
-Team point deductions exist for official team scores, but they are ignored in standardized points. For tournaments from 2013-present
+Team point deductions exist for official team scores. Typically these are single points at a time because
+of unsporstmanlike conduct, things like coaches badgering refs or wrestlers tossing
+their headgear. There's also a wrinkle in the rule book that if a wrestler is disqualified
+from the tournament their team points are all forfeited. This includes missing weight, and it's 
+actually happened - in 2011, Joe LeBlanc of Wyoming missed weight on day 3 of the tournament after
+already advancing to the consolation semis. Wyoming lost the points he had already secured (14 official, 13 standardized).
+The standardized points here ignore all of this - no team point deductions. For tournaments from 2013-present
 the only difference between official and standardized points are these team point deductions.
