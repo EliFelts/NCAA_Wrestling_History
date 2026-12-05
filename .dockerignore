@@ -6,9 +6,10 @@
 .DS_Store
 data-raw
 notebooks
-# www/ is excluded except the brand files the app serves
+# www/ is excluded except the brand files and robots.txt the app serves
 www/*
 !www/brand
+!www/robots.txt
 articles/*.html
 articles/*.qmd
 *.Rproj
