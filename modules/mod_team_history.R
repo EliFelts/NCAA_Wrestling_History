@@ -40,7 +40,13 @@ team_history_ui <- function(id, data) {
       ),
       sliderInput(
         ns("years"), "Year range",
-        min = yr_rng[1], max = yr_rng[2], value = c(1980, yr_rng[2]), sep = ""
+        min = yr_rng[1], max = yr_rng[2], value = yr_rng, sep = ""
+      ),
+      pickerInput(
+        ns("team_filter"), "Filter by Team",
+        choices = data$team_choices, selected = data$team_choices,
+        multiple = TRUE,
+        options = list(`actions-box` = TRUE, `live-search` = TRUE)
       ),
       helpText("Click a team to see its season-by-season history.")
     ),
@@ -101,6 +107,7 @@ team_history_server <- function(id, data) {
           `AA Finishes`, `Distinct AAs`,
           `Total Off. Pts`
         ) %>%
+        filter(Team %in% input$team_filter) %>%
         arrange(desc(Titles), desc(`Top 4`), desc(`AA Finishes`))
     })
 

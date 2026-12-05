@@ -16,16 +16,16 @@ Standardized points used in summaries here apply the current system across all y
 
 - Pigtails and byes have been treated differently in official team scoring over the years. Prior to 2013,
 in brackets with pigtails an advancement point was awarded to wrestlers who won their first round match;
-this was to account for the fact that they didn't have the opportunity to wrestle a pigtail match. The approach
-on this site is to only count matches that actually happened, so those extra advancement points are not
-included. Pigtail matches themselves did happen, so their results are counted.
+this was to account for the fact that they didn't have the opportunity to wrestle a pigtail match. Those extra advancement points are not
+included in standardize points here.
+
 - Byes are a little different. They largely happened because of unbalanced brackets where there were less than 32 wrestlers.
-The scoring for those was to assume a pin, so they were worth the advancement value and two bonus points. These
+The scoring for those was to assume max bonus points, so they were worth the advancement value and two bonus points. These
 are scored that way here also. Fortunately, these are pretty rare especially after 1970.
 
 ### Bonus Points
 
-These have changed over the years. Currently, point values are:
+These have changed over the years. Current point values are:
 
 - Fall/forfeit/DQ/injury default = 2
 - Technical Fall = 1.5
@@ -82,4 +82,5 @@ happen.
 
 ### Team Point deductions
 
-Team point deductions exist for official team scores. This is a stupid rule, so they're ignored here.
+Team point deductions exist for official team scores, but they are ignored in standardized points. For tournaments from 2013-present
+the only difference between official and standardized points are these team point deductions.

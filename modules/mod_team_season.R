@@ -20,7 +20,7 @@ team_season_ui <- function(id, data) {
         ns("years"), "Choose years",
         min = min(data$team_results_annual$year),
         max = max(data$team_results_annual$year),
-        value = c(1980, max(data$team_results_annual$year)),
+        value = range(data$team_results_annual$year),
         sep = ""
       ),
       jump_year_input(

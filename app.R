@@ -159,13 +159,11 @@ ui <- page_navbar(
 )
 
 server <- function(input, output, session) {
-  # Home tab cards -> preset views on other tabs (see modules/mod_home.R).
-  home_go <- reactive(input$home_go)
   individual_season_server("individual", app_data)
-  careers_server("careers", app_data, goto = home_go)
+  careers_server("careers", app_data)
   team_season_server("team", app_data)
   team_history_server("team_history", app_data)
-  brackets_server("brackets", app_data, goto = home_go)
+  brackets_server("brackets", app_data)
   # seed_performance_server("seeds", app_data)
   year_rundown_server("year_rundown", app_data)
   # match_browser_server("matches_browse", app_data)

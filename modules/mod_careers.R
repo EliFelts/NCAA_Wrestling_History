@@ -21,7 +21,8 @@ careers_ui <- function(id, data) {
         ns("dates"), "Careers active in these years",
         min = min(data$ind_years_formatted$Year),
         max = max(data$careers_formatted_best4$career_end),
-        value = c(1980, max(data$careers_formatted_best4$career_end)),
+        value = c(min(data$ind_years_formatted$Year),
+                  max(data$careers_formatted_best4$career_end)),
         sep = ""
       ),
       pickerInput(
@@ -52,18 +53,8 @@ careers_ui <- function(id, data) {
   )
 }
 
-# goto: optional reactive from the Home tab's cards (app.R's input$home_go);
-#   "no_title" sets the Titles slider to 0.
-careers_server <- function(id, data, goto = NULL) {
+careers_server <- function(id, data) {
   moduleServer(id, function(input, output, session) {
-    if (!is.null(goto)) {
-      observeEvent(goto(), {
-        if (identical(goto(), "no_title")) {
-          updateSliderInput(session, "titles", value = c(0, 0))
-        }
-      })
-    }
-
     careers_reactive <- reactive({
       req(input$dates)
 

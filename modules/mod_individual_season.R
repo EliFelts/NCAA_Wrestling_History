@@ -18,7 +18,7 @@ individual_season_ui <- function(id, data) {
         ns("dates"), "Choose a range of years",
         min = min(data$ind_years_formatted$Year),
         max = max(data$ind_years_formatted$Year),
-        value = c(1980, max(data$ind_years_formatted$Year)),
+        value = range(data$ind_years_formatted$Year),
         sep = ""
       ),
       jump_year_input(

@@ -34,7 +34,7 @@ brackets_ui <- function(id, data) {
         ns("years"), "Choose a range of years",
         min = min(data$bracket_summary_best4$year),
         max = max(data$bracket_summary_best4$year),
-        value = c(1996, max(data$bracket_summary_best4$year)),
+        value = range(data$bracket_summary_best4$year),
         sep = ""
       ),
       jump_year_input(
@@ -197,9 +197,7 @@ brackets_ui <- function(id, data) {
   )
 }
 
-# goto: optional reactive from the Home tab's cards (app.R's input$home_go);
-#   "top_bracket" draws the bracket with the most combined career points.
-brackets_server <- function(id, data, goto = NULL) {
+brackets_server <- function(id, data) {
   moduleServer(id, function(input, output, session) {
     wire_jump_year(
       input, session, "years", "jump_year",
@@ -289,15 +287,6 @@ brackets_server <- function(id, data, goto = NULL) {
     observeEvent(input$view_tab, {
       toggle_sidebar("sidebar", open = input$view_tab == "Rankings")
     }, ignoreInit = TRUE)
-    if (!is.null(goto)) {
-      observeEvent(goto(), {
-        if (identical(goto(), "top_bracket")) {
-          clicked_bracket(bracket_summary() %>%
-                            slice_max(career_points_wp, n = 1, with_ties = FALSE))
-          nav_select("view_tab", "Bracket")
-        }
-      })
-    }
     observeEvent(input$go_bracket, {
       removeModal()
       nav_select("view_tab", "Bracket")

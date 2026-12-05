@@ -9,9 +9,7 @@ Replace every [EDIT: ...] with your own words, then delete this comment.
 wrestle620 is a searchable history of the NCAA Division I Wrestling
 Championships: brackets, results, and team scores from every tournament since
 1928, gathered in one place so fans and media can do things like compare wrestlers' careers, program
-histories, bracket strength and similar nuggets of trivia. Who's the best to never win?
-How would the 1983 Iowa team score compared to the 2026 Penn State team under the same scoring system?
-Was the 2008 149 bracket actually the best ever? This is a good starting point.
+histories, bracket strength and similar nuggets of trivia.
 
 Everything here is built from match results. Most of the
 effort put into building these records was making team points as comparable as possible,
@@ -36,9 +34,9 @@ an error in a result, etc., please reach out to
 ### Support
 
 wrestle620 is free and ad-free. Hosting runs about $10 a month. If the site
-has been useful to you, you can chip in on
-<a href="https://ko-fi.com/wrestle620" target="_blank" rel="noopener">Ko-fi</a>,
-but there's no pressure, and thanks for visiting either way.
+has been useful to you, you can contribute at
+<a href="https://ko-fi.com/wrestle620" target="_blank" rel="noopener">Ko-fi</a>.
+No pressure, and thanks for visiting either way.
 
 ### Using this data
 
